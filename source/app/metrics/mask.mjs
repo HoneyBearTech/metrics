@@ -32,6 +32,13 @@ export function isError(value) {
   return false
 }
 
+/**JSON.stringify replacer showing errors as their summary, as they may hold what was sent with a failed request */
+export function summarizeErrors(key, value) {
+  //The value before its own conversion to JSON is checked too, as "value" already went through it
+  const error = [this[key], value].find(isError)
+  return error ? mask(error) : value
+}
+
 /**Descriptor of a property, own or inherited (null when it cannot be read without running code) */
 function lookup(value, key) {
   for (let target = value; target; target = Object.getPrototypeOf(target)) {

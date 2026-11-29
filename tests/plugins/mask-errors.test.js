@@ -90,4 +90,16 @@ describe("Errors of failed requests", () => {
     expect(crashes[1]).toContain("message: 'Other client failed'")
     expect(leaked).toEqual([])
   })
+
+  test("are summarized in the insights replies of the web server", () => {
+    const {accepted, statuses, client: first, other: second, all, leaked, unchanged} = esm("mask-errors.mjs", "server_insights")
+    const failed = {error: {message: "Unexpected error", instance: other}, kept: [1, "two"]}
+    expect(accepted).toBe(202)
+    expect(statuses).toEqual([200, 200, 200])
+    expect(first).toEqual(client)
+    expect(second).toEqual(failed)
+    expect(all).toEqual({rendered: {kept: true}, mime: "application/json", errors: [client, {name: "other", result: failed}]})
+    expect(leaked).toEqual([])
+    expect(unchanged).toBe(true)
+  })
 })

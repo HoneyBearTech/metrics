@@ -246,15 +246,9 @@ export async function action_crash() {
   return {code, crash: lines.filter(({method}) => method === "error").map(({text}) => text), leaked: leaks(lines.map(({text}) => text).join("\n"))}
 }
 
-/**Web server crashing with a raw error, on an image and on insights */
-export async function server() {
-  const {client, other} = raw()
-  globalThis.__errors = {client, other}
-  fake("/app/web/instance.mjs", `
-    export default async function metrics() { throw globalThis.__errors.client }
-    metrics.insights = async function() { return {} }
-    Object.defineProperty(metrics.insights, "plugins", {get() { throw globalThis.__errors.other }})
-  `)
+//Start the web server with fake settings and a fake rendering, and return its address
+async function web(render) {
+  fake("/app/web/instance.mjs", render)
 
   //Fake settings file, given instead of settings.json (which is never opened)
   const settings = {token: "MOCKED_TOKEN", mocked: true, port: 0, modes: ["embed", "insights"]}
@@ -270,15 +264,27 @@ export async function server() {
   express.application.listen = function(...args) {
     return listening = listen.apply(this, args)
   }
-  const lines = []
-  console.error = (...args) => lines.push(util.format(...args))
   const app = (await import("../../../source/app/web/instance.mjs")).default
   await app()
   if (!listening.listening)
     await new Promise(resolve => listening.once("listening", resolve))
+  return `http://127.0.0.1:${listening.address().port}`
+}
+
+/**Web server crashing with a raw error, on an image and on insights */
+export async function server() {
+  const {client, other} = raw()
+  globalThis.__errors = {client, other}
+  const lines = []
+  console.error = (...args) => lines.push(util.format(...args))
+  const address = await web(`
+    export default async function metrics() { throw globalThis.__errors.client }
+    metrics.insights = async function() { return {} }
+    Object.defineProperty(metrics.insights, "plugins", {get() { throw globalThis.__errors.other }})
+  `)
   const statuses = []
   for (const route of ["/octocat", "/insights/query/octocat/"]) {
-    const response = await fetch(`http://127.0.0.1:${listening.address().port}${route}`)
+    const response = await fetch(`${address}${route}`)
     await response.text()
     statuses.push(response.status)
   }
@@ -286,4 +292,39 @@ export async function server() {
   //The server keeps listening, so stop the process once the result is written
   setTimeout(() => process.exit(0), 500)
   return {statuses, lines, leaked: leaks(lines.join("\n"))}
+}
+
+/**Web server asked for the insights of plugins failing with raw errors */
+export async function server_insights() {
+  const {client, other} = raw()
+  const failed = {error: {message: "Unexpected error", instance: other}, kept: [1, "two"]}
+  globalThis.__insights = {client, failed}
+  const address = await web(`
+    export default async function metrics() {}
+    metrics.insights = async function({login}, {callbacks}) {
+      const {client, failed} = globalThis.__insights
+      await callbacks.plugin(login, "client", false, client)
+      await callbacks.plugin(login, "other", false, failed)
+      return {rendered: {kept: true}, mime: "application/json", errors: [client, {name: "other", result: failed}]}
+    }
+    metrics.insights.plugins = {client: {}, other: {}}
+  `)
+  const get = async route => {
+    const response = await fetch(`${address}/insights/query/octocat/${route}`)
+    const text = await response.text()
+    return {status: response.status, text}
+  }
+  //The first request starts the rendering, and the following ones read what it kept
+  const accepted = await get("")
+  const replies = {client: await get("client/"), other: await get("other/"), all: await get("")}
+
+  //The server keeps listening, so stop the process once the result is written
+  setTimeout(() => process.exit(0), 500)
+  return {
+    accepted: accepted.status,
+    statuses: Object.values(replies).map(({status}) => status),
+    ...Object.fromEntries(Object.entries(replies).map(([name, {text}]) => [name, JSON.parse(text)])),
+    leaked: leaks(Object.values(replies).map(({text}) => text).join("\n")),
+    unchanged: (failed.error.instance === other) && (client.config.headers.Authorization === "FAKE_HEADER"),
+  }
 }
