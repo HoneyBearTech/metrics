@@ -42,4 +42,4 @@ Research (done), plan review, an engineer, QA, a security pass and a second secu
 - **A token the remote service writes back into its error text:** we know of no service that does; it can't be told apart from ordinary text.
 - **A small bug in the shared handler:** a request that fails with no reply at all (a network failure or time-out) makes the handler itself fail, so the plugin shows no "API error" message (`utils.mjs:153` and `:159`; the music plugin at `:233` and `:262` and anilist at `:150` read the reply the same way). No token is involved; it goes on the roadmap.
 - **The ~15 lines that print GitHub client errors directly:** the GitHub clients already hide their token.
-- **The other web clients' own errors** (world map, feed reader, link previews, splatoon, picture downloads): they print short messages today, and step 2 summarises them if they ever reach a results print or the JSON output.
+- **The other web clients' own errors** (world map, feed reader, link previews, splatoon, picture downloads): they print short messages today, and step 2 summarizes them if they ever reach a results print or the JSON output.

@@ -620,3 +620,19 @@ PR #15 added the label `openssf` to `renovate.json`. Its own spelling check flag
   - the plan check found four gaps (testing the settings print, repeated options, the assurance case page, the exact name rule), all taken into the plan.
 - **Rejected findings:** masking `apiToken` and `authorization` too (QA): no setting or option uses them, and the approved rule stays as it was; noted on the roadmap.
 - **Left for later:** tokens in error messages, other raw values in the inputs log, secrets inside addresses (all on the roadmap).
+
+## 2026-11-29 - mask-error-tokens
+
+- **Prevention, not a live leak:** the research found no log line that printed a token today (plugins pass errors through `format.error`, which keeps only the status and the reply), but the error objects themselves held the whole request, so any print or JSON copy of one would show it.
+- **Clean the error where it is made:** one step on the shared web client removes what was sent from every failed request (the method and the site's name stay). It covers all plugins at once, including the error's own JSON form, and changes nothing that the error handling reads.
+- **And summarize where errors are shown:** the six prints, the JSON output, the insights output and the web server's two insights replies show an error as its name, message, code, status, site and stack only, so errors from other clients don't carry their request either.
+- **The insights replies were added during the build:** the plan said errors are summarized before they reach a visitor; the web server's insights replies sent plugin results with their errors whole, so they were changed too.
+- **Summarising runs none of the error's code:** the audit showed custom addresses, custom stack formatters, an error's own JSON method and getters could run code or bring hidden fields back. After two fix rounds the summary uses only plain data, hides any stack formatter while it reads the stack, and replaces errors before the JSON step reaches them.
+- **Known limit:** reading the stack while the formatter is hidden leaves the standard stack text stored on the error. It matters only if a custom stack formatter is installed, and the app installs none; a third fix round wasn't worth it.
+- **Checks:**
+  - two fix rounds after the audit; the audit then approved;
+  - tests: lint, the plugin tests (18 suites, 147 passed), picture parts 1 and 3 in full on this machine (79 and 85 passed); QA passed, including real failed requests of every kind against a local test server;
+  - the security pass and the second security review: clear;
+  - the plan check found six gaps (among them the Action's crash print and the JSON and insights outputs), all taken into the plan.
+- **Rejected findings:** none. Cheap suggestions taken: deleting an error's request settings when they can't be replaced, and a note that a separate web client would need the same step.
+- **Left for later:** errors with no reply crashing the error handler, and errors from other clients printed whole (both on the roadmap).
