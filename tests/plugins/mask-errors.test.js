@@ -102,4 +102,34 @@ describe("Errors of failed requests", () => {
     expect(leaked).toEqual([])
     expect(unchanged).toBe(true)
   })
+
+  test("are summarized without running the code of an address or of a stack hook", () => {
+    const {site, converted, hooked, prepared, restored} = esm("mask-errors.mjs", "hooks")
+    expect(site).toEqual({name: "Error", message: "address failure", stack: expect.any(String)})
+    expect(converted).toBe(0)
+    expect(hooked).toEqual({name: "Error", message: "hooked failure"})
+    expect(prepared).toBe(0)
+    expect(restored).toBe(true)
+  })
+
+  test("are replaced before their own conversion to JSON, and getters are read once", () => {
+    const {output, insights, root, circular, calls, counted, leaked} = esm("mask-errors.mjs", "json")
+    const summary = message => expect.objectContaining({name: "Error", message})
+    const request = expect.objectContaining({name: "AxiosError", message: "Request failed"})
+    const shared = {date: "1970-01-01T00:00:00.000Z", text: "same"}
+    const kept = {throwing: summary("throwing failure"), list: [summary("counting failure"), 1], once: "once", flip: request, getters: [{error: request}], shared: [shared, shared]}
+    expect(output.samples).toEqual({...kept, set: [summary("counting failure")], map: {error: summary("throwing failure")}})
+    expect(output.cycle).toEqual({error: summary("counting failure"), self: {error: summary("counting failure"), self: "[Circular]"}})
+    //Sets and maps are left empty by the insights output, as before
+    expect(insights).toEqual({...kept, set: {}, map: {}})
+    expect(root).toEqual(summary("throwing failure"))
+    expect(circular).toBe("TypeError")
+    expect(calls).toBe(0)
+    expect(counted).toEqual({once: 1, flip: 1})
+    expect(leaked).toEqual([])
+  })
+
+  test("lose a config which cannot be replaced", () => {
+    expect(esm("mask-errors.mjs", "fixed")).toEqual({message: "fixed failure", config: false, leaked: []})
+  })
 })

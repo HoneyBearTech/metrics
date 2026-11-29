@@ -7,7 +7,7 @@ import { registerHooks } from "module"
 import path from "path"
 import url from "url"
 import util from "util"
-import mask from "../../../source/app/metrics/mask.mjs"
+import mask, {stringify} from "../../../source/app/metrics/mask.mjs"
 import * as utils from "../../../source/app/metrics/utils.mjs"
 import core from "../../../source/plugins/core/index.mjs"
 
@@ -123,28 +123,8 @@ export function errors() {
   }
 }
 
-/**Render with plugins failing with raw errors, and return what was printed and sent */
-export async function compute() {
-  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
-  const lines = []
-  console.debug = (...args) => lines.push(util.format(...args))
-  const {client, other} = raw()
-  const ordinary = {name: "ordinary", list: [1, "two", {three: null}], nested: {deep: {value: true}}}
-  const Plugins = {
-    core,
-    async base({data}) {
-      data.user = {avatarUrl: "", createdAt: "2020-01-01T00:00:00Z", repositories: {nodes: [], totalDiskUsage: 0}, contributionsCollection: {totalCommitContributions: 0, restrictedContributionsCount: 0}, calendar: {contributionCalendar: {weeks: []}}}
-    },
-    async ordinary() {
-      return ordinary
-    },
-    async client() {
-      throw client
-    },
-    async other() {
-      throw {error: {message: "Unexpected error", instance: other}}
-    },
-  }
+//Render with fake plugins, as JSON
+function render(metrics, Plugins) {
   const conf = {
     package: {version: "0.0.0", author: "nobody"},
     queries: {},
@@ -155,7 +135,36 @@ export async function compute() {
       plugins: {core: {inputs: () => ({"config.base64": true, "debug.flags": [], "experimental.features": [], "config.order": []}), extras: () => false}},
     },
   }
-  const {rendered} = await metrics({login: "octocat", q: {template: "classic", ordinary: true, client: true, other: true}}, {plugins: {}, conf, convert: "json"}, {Plugins, Templates: {classic: core}})
+  const q = Object.fromEntries(Object.keys(Plugins).filter(name => !["base", "core"].includes(name)).map(name => [name, true]))
+  return metrics({login: "octocat", q: {template: "classic", ...q}}, {plugins: {}, conf, convert: "json"}, {Plugins, Templates: {classic: core}})
+}
+
+//Fake base plugin
+async function base({data}) {
+  data.user = {avatarUrl: "", createdAt: "2020-01-01T00:00:00Z", repositories: {nodes: [], totalDiskUsage: 0}, contributionsCollection: {totalCommitContributions: 0, restrictedContributionsCount: 0}, calendar: {contributionCalendar: {weeks: []}}}
+}
+
+/**Render with plugins failing with raw errors, and return what was printed and sent */
+export async function compute() {
+  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
+  const lines = []
+  console.debug = (...args) => lines.push(util.format(...args))
+  const {client, other} = raw()
+  const ordinary = {name: "ordinary", list: [1, "two", {three: null}], nested: {deep: {value: true}}}
+  const Plugins = {
+    core,
+    base,
+    async ordinary() {
+      return ordinary
+    },
+    async client() {
+      throw client
+    },
+    async other() {
+      throw {error: {message: "Unexpected error", instance: other}}
+    },
+  }
+  const {rendered} = await render(metrics, Plugins)
   const printed = name => lines.find(line => line.includes(`name: '${name}'`)) ?? ""
   const list = lines.find((_, i) => / errors !$/.test(lines[i - 1] ?? "")) ?? ""
   return {
@@ -167,14 +176,11 @@ export async function compute() {
   }
 }
 
-/**Render the insights page with a fake browser, and return the data given to it */
-export async function insights() {
-  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
-  const {client, other} = raw()
-  metrics.insights = Object.assign(async () => ({rendered: {plugins: {client, other: {error: {instance: other}}, kept: [1]}}, errors: [client]}), {output: metrics.insights.output})
+//Give the insights data of a rendering to the insights page with a fake browser, and return it
+async function page(metrics) {
   utils.axios.get = async () => ({data: ""})
   let json = ""
-  const page = {
+  const tab = {
     async goto() {},
     async evaluate(_, argument) {
       json = argument ?? json
@@ -187,7 +193,7 @@ export async function insights() {
       async launch() {
         return {
           async newPage() {
-            return page
+            return tab
           },
           async close() {},
         }
@@ -195,6 +201,15 @@ export async function insights() {
     },
   }
   await metrics.insights.output({login: "octocat", imports, conf: {settings: {port: 0}}}, {}, {})
+  return json
+}
+
+/**Render the insights page with a fake browser, and return the data given to it */
+export async function insights() {
+  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
+  const {client, other} = raw()
+  metrics.insights = Object.assign(async () => ({rendered: {plugins: {client, other: {error: {instance: other}}, kept: [1]}}, errors: [client]}), {output: metrics.insights.output})
+  const json = await page(metrics)
   return {json: JSON.parse(json), leaked: leaks(json)}
 }
 
@@ -327,4 +342,122 @@ export async function server_insights() {
     leaked: leaks(Object.values(replies).map(({text}) => text).join("\n")),
     unchanged: (failed.error.instance === other) && (client.config.headers.Authorization === "FAKE_HEADER"),
   }
+}
+
+/**Mask errors whose summary could run code */
+export function hooks() {
+  let converted = 0
+  const address = {
+    toString() {
+      converted++
+      return "https://example.invalid/FAKE_PATH"
+    },
+  }
+  const site = mask(Object.assign(new Error("address failure"), {config: {url: address, baseURL: address}}))
+  let prepared = 0
+  const previous = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
+  const error = Object.assign(new Error("hooked failure"), {field: "FAKE_FIELD"})
+  let hooked
+  try {
+    Error.prepareStackTrace = error => {
+      prepared++
+      return `${error.field}`
+    }
+    hooked = mask(error)
+  }
+  finally {
+    if (previous)
+      Object.defineProperty(Error, "prepareStackTrace", previous)
+    else
+      delete Error.prepareStackTrace
+  }
+  return {site, converted, hooked, prepared, restored: "stack" in mask(new Error("later"))}
+}
+
+/**Errors and getters which could run code or leak when turned into JSON, in the JSON output and the insights output */
+export async function json() {
+  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
+  let calls = 0
+  const throwing = Object.assign(new Error("throwing failure"), {
+    toJSON() {
+      calls++
+      throw new Error("toJSON called")
+    },
+  })
+  const counting = Object.assign(new Error("counting failure"), {
+    toJSON() {
+      calls++
+      return {leak: "FAKE_METHOD"}
+    },
+  })
+  const {client} = raw()
+  const expected = new AxiosError("Request failed", "ERR_BAD_REQUEST", {headers: {Authorization: "FAKE_HEADER"}})
+  const reads = {once: 0, flip: 0}
+  const samples = () => {
+    Object.assign(reads, {once: 0, flip: 0})
+    const shared = {date: new Date(0), text: "same"}
+    return {
+      throwing,
+      list: [counting, 1],
+      set: new Set([counting]),
+      map: new Map([["error", throwing]]),
+      get once() {
+        if (reads.once++)
+          throw new Error("read twice")
+        return "once"
+      },
+      get flip() {
+        return reads.flip++ ? null : expected
+      },
+      getters: [{
+        get error() {
+          return client
+        },
+      }],
+      shared: [shared, shared],
+    }
+  }
+
+  //JSON output, with a cycle through an object holding an error
+  const cycle = {error: counting}
+  cycle.self = cycle
+  const {rendered} = await render(metrics, {
+    core,
+    base,
+    async samples() {
+      return samples()
+    },
+    async cycle() {
+      return cycle
+    },
+  })
+  const counted = {...reads}
+
+  //Insights output
+  metrics.insights = Object.assign(async () => samples(), {output: metrics.insights.output})
+  const insights = await page(metrics)
+
+  //A cycle which is not handled still ends with an error, and an error alone is summarized
+  let circular = null
+  try {
+    stringify(cycle)
+  }
+  catch (error) {
+    circular = error.name
+  }
+  const root = JSON.parse(stringify(throwing))
+  return {output: rendered.plugins, insights: JSON.parse(insights), root, circular, calls, counted, leaked: leaks(`${JSON.stringify(rendered)} ${insights}`)}
+}
+
+/**Fail a request with an error whose config cannot be replaced */
+export async function fixed() {
+  const error = await utils.axios.get("https://example.invalid/", {
+    headers: {Authorization: "FAKE_HEADER"},
+    async adapter(config) {
+      const error = new AxiosError("fixed failure", "ERR_BAD_REQUEST", config)
+      Object.defineProperty(error, "config", {value: config, writable: false, enumerable: true, configurable: true})
+      throw error
+    },
+  }).catch(error => error)
+  return {message: error.message, config: "config" in error, leaked: leaks(shown(error))}
 }

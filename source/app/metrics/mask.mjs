@@ -7,6 +7,9 @@ const secrets = /(^|[._])(token|secret|password)$/i
 //Reader of the list of code lines, which native errors give through their own accessor
 const trace = Object.getOwnPropertyDescriptor(new Error(), "stack")?.get
 
+//Writer of that list set at startup (Node.js has its own one)
+const writer = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")?.value
+
 /**Copy of settings, request options or results with secret values hidden and errors summarized, to be printed in logs (the original is never changed, and it never throws) */
 export default function mask(value) {
   try {
@@ -32,11 +35,40 @@ export function isError(value) {
   return false
 }
 
-/**JSON.stringify replacer showing errors as their summary, as they may hold what was sent with a failed request */
-export function summarizeErrors(key, value) {
-  //The value before its own conversion to JSON is checked too, as "value" already went through it
-  const error = [this[key], value].find(isError)
-  return error ? mask(error) : value
+/**Text of a value in JSON, with errors shown as their summary, as they may hold what was sent with a failed request.
+ * JSON.stringify runs the toJSON of a value before its replacer sees it, so errors are replaced in the object holding them, before they are reached.
+ * "convert" is a replacer applied to the other values.
+ */
+export function stringify(value, convert = (_, value) => value) {
+  const copies = new WeakMap()
+  return JSON.stringify(isError(value) ? mask(value) : value, function(key, value) {
+    return isError(value) ? mask(value) : replaced(convert.call(this, key, value), copies)
+  })
+}
+
+/**Value with the errors it directly holds replaced by their summary, in a shallow copy if needed (each property is read only once) */
+function replaced(value, copies) {
+  if ((typeof value !== "object") || (value === null))
+    return value
+  //The same copy is given again, so that JSON.stringify still finds objects referring back to themselves
+  if (copies.has(value))
+    return copies.get(value)
+  const list = Array.isArray(value)
+  const keys = list ? Array.from({length: value.length}, (_, i) => i) : Object.keys(value)
+  //Getters are copied too: their value is read here, instead of by JSON.stringify
+  const needed = (util.types.isProxy(value)) || (keys.some(key => {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)
+    return (descriptor) && ((!("value" in descriptor)) || (isError(descriptor.value)))
+  }))
+  if (!needed)
+    return value
+  const result = list ? new Array(keys.length) : {}
+  copies.set(value, result)
+  for (const key of keys) {
+    const member = value[key]
+    Object.defineProperty(result, key, {value: isError(member) ? mask(member) : member, enumerable: true, writable: true, configurable: true})
+  }
+  return result
 }
 
 /**Descriptor of a property, own or inherited (null when it cannot be read without running code) */
@@ -63,7 +95,11 @@ function stack(error) {
   const descriptor = Object.getOwnPropertyDescriptor(error, "stack")
   if ((!trace) || (descriptor?.get !== trace))
     return descriptor?.value
-  //The list is written on its first read, using the name and message: it is only read when neither would run code
+  //The list is written on its first read: a hook set since startup could copy any field of the error, so it is then left out
+  const hook = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
+  if ((hook) && ((!("value" in hook)) || ((hook.value !== undefined) && (hook.value !== writer))))
+    return undefined
+  //It is written using the name and message: it is only read when neither would run code
   const plain = ["name", "message"].every(key => {
     const found = lookup(error, key)
     return (found === undefined) || ((found !== null) && ("value" in found) && (!["object", "function"].includes(typeof found.value) || (found.value === null)))
@@ -74,11 +110,15 @@ function stack(error) {
 /**Short summary of an error: what was sent with a failed request, and any other field, is left out */
 function summary(error) {
   let site
-  try {
-    site = new URL(own(own(error, "config"), "url")).origin
-  }
-  catch {
-    site = undefined
+  //Only text is read as an address, as turning another value into text would run its code
+  const address = own(own(error, "config"), "url")
+  if (typeof address === "string") {
+    try {
+      site = new URL(address).origin
+    }
+    catch {
+      site = undefined
+    }
   }
   const fields = {
     //The name is usually inherited from the kind of error

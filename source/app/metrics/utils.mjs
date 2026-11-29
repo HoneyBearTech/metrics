@@ -31,6 +31,7 @@ import xmlformat from "xml-formatter"
 prism_lang()
 
 //Failed requests keep only their method and site, as the headers, address, body and password sent may carry tokens
+//This covers the shared axios instance only: one made with axios.create() would need the same hook (nothing uses one today)
 axios.interceptors.response.use(undefined, error => {
   strip(error)
   throw error
@@ -53,7 +54,17 @@ function strip(error) {
     return {method, ...((site) && (site !== "null") ? {url: site} : null)}
   }
   for (const target of [error, attempt(() => error.response)]) {
-    attempt(() => (target.config) && (target.config = sent(target.config)))
+    //A config which cannot be replaced is removed
+    attempt(() => {
+      if (!target.config)
+        return
+      try {
+        target.config = sent(target.config)
+      }
+      catch {
+        delete target.config
+      }
+    })
     attempt(() => delete target.request)
   }
   //Raw addresses of address errors, and the underlying error (which can hold them too)

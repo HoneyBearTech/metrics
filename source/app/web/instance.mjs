@@ -10,7 +10,7 @@ import cache from "memory-cache"
 import url from "url"
 import util from "util"
 import mocks from "../../../tests/mocks/index.mjs"
-import mask, {summarizeErrors} from "../metrics/mask.mjs"
+import mask, {stringify} from "../metrics/mask.mjs"
 import metrics from "../metrics/index.mjs"
 import presets from "../metrics/presets.mjs"
 import setup from "../metrics/setup.mjs"
@@ -344,7 +344,7 @@ export default async function({sandbox = false} = {}) {
   const pending = new Map()
 
   //Copy of insights data as sent in JSON, with errors summarized (only the copy is kept in cache)
-  const summarized = value => (typeof value === "object") ? JSON.parse(JSON.stringify(value, summarizeErrors)) : value
+  const summarized = value => (typeof value === "object") ? JSON.parse(stringify(value)) : value
 
   //Metrics insights
   if (conf.settings.modes.includes("insights")) {
