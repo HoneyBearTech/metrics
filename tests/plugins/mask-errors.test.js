@@ -103,13 +103,29 @@ describe("Errors of failed requests", () => {
     expect(unchanged).toBe(true)
   })
 
-  test("are summarized without running the code of an address or of a stack hook", () => {
-    const {site, converted, hooked, prepared, restored} = esm("mask-errors.mjs", "hooks")
+  test("are summarized without running the code of an address", () => {
+    const {site, converted} = esm("mask-errors.mjs", "hooks")
     expect(site).toEqual({name: "Error", message: "address failure", stack: expect.any(String)})
     expect(converted).toBe(0)
-    expect(hooked).toEqual({name: "Error", message: "hooked failure"})
+  })
+
+  test("are summarized without running any hook which writes their list of code lines", () => {
+    const {masked, prepared, kept} = esm("mask-errors.mjs", "stack_hooks")
+    expect(Object.keys(masked)).toHaveLength(4)
+    for (const summary of Object.values(masked))
+      expect(summary).toEqual({name: "Error", message: "hooked failure", stack: expect.stringMatching(/^Error: hooked failure\n    at /)})
+    expect(JSON.stringify(masked)).not.toContain("FAKE")
     expect(prepared).toBe(0)
-    expect(restored).toBe(true)
+    expect(kept).toEqual({own: true, inherited: true, restored: true})
+  })
+
+  test("are replaced in the inherited items of a list", () => {
+    const {direct, output, insights, calls, leaked} = esm("mask-errors.mjs", "sparse")
+    const summary = expect.objectContaining({name: "Error", message: "inherited failure"})
+    for (const list of [direct, output, insights])
+      expect(list).toEqual([summary, null])
+    expect(calls).toBe(0)
+    expect(leaked).toEqual([])
   })
 
   test("are replaced before their own conversion to JSON, and getters are read once", () => {

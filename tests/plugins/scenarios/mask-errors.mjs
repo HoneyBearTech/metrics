@@ -354,24 +354,70 @@ export function hooks() {
     },
   }
   const site = mask(Object.assign(new Error("address failure"), {config: {url: address, baseURL: address}}))
+  return {site, converted}
+}
+
+/**Mask errors while hooks are set to write their list of code lines, from before the masking was loaded or inherited */
+export async function stack_hooks() {
   let prepared = 0
-  const previous = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
-  const error = Object.assign(new Error("hooked failure"), {field: "FAKE_FIELD"})
-  let hooked
+  const hook = error => {
+    prepared++
+    return `${error.field}`
+  }
+  const failure = () => Object.assign(new Error("hooked failure"), {field: "FAKE_FIELD"})
+  const own = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
+  const restore = () => own ? Object.defineProperty(Error, "prepareStackTrace", own) : delete Error.prepareStackTrace
+  const masked = {}
+  const kept = {}
   try {
-    Error.prepareStackTrace = error => {
-      prepared++
-      return `${error.field}`
-    }
-    hooked = mask(error)
+    //A hook set before a new copy of the masking is loaded
+    Error.prepareStackTrace = hook
+    const {default: late} = await import("../../../source/app/metrics/mask.mjs?hooked")
+    const installed = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
+    masked.loaded = late(failure())
+    masked.set = mask(failure())
+    kept.own = util.isDeepStrictEqual(Object.getOwnPropertyDescriptor(Error, "prepareStackTrace"), installed)
+    //A hook inherited by Error
+    delete Error.prepareStackTrace
+    Function.prototype.prepareStackTrace = hook
+    masked.inherited = mask(failure())
+    kept.inherited = (!Object.hasOwn(Error, "prepareStackTrace")) && (Error.prepareStackTrace === hook)
   }
   finally {
-    if (previous)
-      Object.defineProperty(Error, "prepareStackTrace", previous)
-    else
-      delete Error.prepareStackTrace
+    delete Function.prototype.prepareStackTrace
+    restore()
   }
-  return {site, converted, hooked, prepared, restored: "stack" in mask(new Error("later"))}
+  kept.restored = util.isDeepStrictEqual(Object.getOwnPropertyDescriptor(Error, "prepareStackTrace"), own)
+  masked.ordinary = mask(failure())
+  return {masked, prepared, kept}
+}
+
+/**Turn into JSON a list with gaps, which inherits an error */
+export async function sparse() {
+  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
+  let calls = 0
+  const error = Object.assign(new Error("inherited failure"), {
+    toJSON() {
+      calls++
+      return {leak: "FAKE_METHOD"}
+    },
+  })
+  const list = () => {
+    const prototype = Object.create(Array.prototype)
+    prototype[0] = error
+    return Object.setPrototypeOf(new Array(2), prototype)
+  }
+  const direct = JSON.parse(stringify({list: list()}))
+  const {rendered} = await render(metrics, {
+    core,
+    base,
+    async sparse() {
+      return {list: list()}
+    },
+  })
+  metrics.insights = Object.assign(async () => ({list: list()}), {output: metrics.insights.output})
+  const insights = JSON.parse(await page(metrics))
+  return {direct: direct.list, output: rendered.plugins.sparse.list, insights: insights.list, calls, leaked: leaks(JSON.stringify([direct, rendered, insights]))}
 }
 
 /**Errors and getters which could run code or leak when turned into JSON, in the JSON output and the insights output */

@@ -7,9 +7,6 @@ const secrets = /(^|[._])(token|secret|password)$/i
 //Reader of the list of code lines, which native errors give through their own accessor
 const trace = Object.getOwnPropertyDescriptor(new Error(), "stack")?.get
 
-//Writer of that list set at startup (Node.js has its own one)
-const writer = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")?.value
-
 /**Copy of settings, request options or results with secret values hidden and errors summarized, to be printed in logs (the original is never changed, and it never throws) */
 export default function mask(value) {
   try {
@@ -56,9 +53,10 @@ function replaced(value, copies) {
   const list = Array.isArray(value)
   const keys = list ? Array.from({length: value.length}, (_, i) => i) : Object.keys(value)
   //Getters are copied too: their value is read here, instead of by JSON.stringify
+  //JSON.stringify also reads the inherited items of a list, but only the own keys of an object
   const needed = (util.types.isProxy(value)) || (keys.some(key => {
-    const descriptor = Object.getOwnPropertyDescriptor(value, key)
-    return (descriptor) && ((!("value" in descriptor)) || (isError(descriptor.value)))
+    const descriptor = list ? lookup(value, key) : Object.getOwnPropertyDescriptor(value, key)
+    return (descriptor !== undefined) && ((descriptor === null) || (!("value" in descriptor)) || (isError(descriptor.value)))
   }))
   if (!needed)
     return value
@@ -90,21 +88,39 @@ function own(value, key) {
   return Object.getOwnPropertyDescriptor(value, key)?.value
 }
 
+/**Read a list of code lines with no hook set to write it, as one could copy any field of the error (the list is then written the standard way).
+ * An own empty "prepareStackTrace" hides any inherited one, and what was there is put back right after. Nothing is returned if that fails.
+ */
+function unhooked(read) {
+  try {
+    const saved = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
+    try {
+      Object.defineProperty(Error, "prepareStackTrace", {value: undefined, writable: true, enumerable: false, configurable: true})
+      return read()
+    }
+    finally {
+      if (saved)
+        Object.defineProperty(Error, "prepareStackTrace", saved)
+      else
+        delete Error.prepareStackTrace
+    }
+  }
+  catch {
+    return undefined
+  }
+}
+
 /**List of code lines of an error */
 function stack(error) {
   const descriptor = Object.getOwnPropertyDescriptor(error, "stack")
   if ((!trace) || (descriptor?.get !== trace))
     return descriptor?.value
-  //The list is written on its first read: a hook set since startup could copy any field of the error, so it is then left out
-  const hook = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace")
-  if ((hook) && ((!("value" in hook)) || ((hook.value !== undefined) && (hook.value !== writer))))
-    return undefined
-  //It is written using the name and message: it is only read when neither would run code
+  //The list is written on its first read, using the name and message: it is only read when neither would run code
   const plain = ["name", "message"].every(key => {
     const found = lookup(error, key)
     return (found === undefined) || ((found !== null) && ("value" in found) && (!["object", "function"].includes(typeof found.value) || (found.value === null)))
   })
-  return plain ? trace.call(error) : undefined
+  return plain ? unhooked(() => trace.call(error)) : undefined
 }
 
 /**Short summary of an error: what was sent with a failed request, and any other field, is left out */
