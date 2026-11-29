@@ -4,6 +4,7 @@ import * as yaml from "js-yaml"
 import { marked } from "marked"
 import path from "path"
 import url from "url"
+import mask from "./mask.mjs"
 import {dumpOptionsPlain, load} from "./yaml.mjs"
 
 //Defined categories
@@ -227,7 +228,7 @@ metadata.plugin = async function({__plugins, __templates, name, logger}) {
             })(defaults[key] ?? defaulted),
           ]),
         )
-        logger(`metrics/inputs > ${name} > ${JSON.stringify(result)}`)
+        logger(`metrics/inputs > ${name} > ${JSON.stringify(mask(result))}`)
         return result
       }
       Object.assign(meta.inputs, inputs, Object.fromEntries(Object.entries(inputs).map(([key, value]) => [metadata.to.query(key, {name}), value])))

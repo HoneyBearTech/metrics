@@ -6,6 +6,7 @@ import * as yaml from "js-yaml"
 import path from "path"
 import url from "url"
 import util from "util"
+import mask from "./mask.mjs"
 import metadata from "./metadata.mjs"
 
 //Templates and plugins
@@ -70,7 +71,7 @@ export default async function({log = true, sandbox = false, community = {}, extr
   conf.settings.community = {...conf.settings.community, ...community}
   conf.settings.plugins.base = {parts: ["header", "activity", "community", "repositories", "metadata"]}
   if (conf.settings.debug)
-    logger(util.inspect(conf.settings, {depth: Infinity, maxStringLength: 256}))
+    logger(util.inspect(mask(conf.settings), {depth: Infinity, maxStringLength: 256}))
 
   //Load package settings
   logger("metrics/setup > load package.json")
