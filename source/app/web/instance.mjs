@@ -433,7 +433,7 @@ export default async function({sandbox = false} = {}) {
           return res.status(500).send(`Internal Server Error: failed to execute request ${request} (this may be the result of a timeout, or it could be a GitHub bug)`)
         }
         //General error
-        console.error(error)
+        console.error(util.inspect(mask(error), {depth: Infinity}))
         return res.status(500).send("Internal Server Error: failed to process metrics correctly")
       }
       finally {
@@ -567,7 +567,7 @@ export default async function({sandbox = false} = {}) {
           return res.status(500).send(`Internal Server Error: failed to execute request ${request} (this may be the result of a timeout, or it could be a GitHub bug)`)
         }
         //General error
-        console.error(error)
+        console.error(util.inspect(mask(error), {depth: Infinity}))
         return res.status(500).send("Internal Server Error: failed to process metrics correctly")
       }
       finally {

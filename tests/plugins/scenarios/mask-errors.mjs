@@ -1,12 +1,30 @@
 //Imports
-import axios from "axios"
+import axios, {AxiosError} from "axios"
+import express from "express"
+import fs from "fs"
 import http from "http"
+import { registerHooks } from "module"
+import path from "path"
+import url from "url"
 import util from "util"
+import mask from "../../../source/app/metrics/mask.mjs"
 import * as utils from "../../../source/app/metrics/utils.mjs"
+import core from "../../../source/plugins/core/index.mjs"
+
+const __metrics = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "../../..")
 
 //Both ways an error can be printed or sent
 const shown = value => `${util.inspect(value, {depth: Infinity, getters: true, showHidden: true})} ${JSON.stringify(value)}`
 const leaks = text => [...new Set(text.match(/FAKE_[A-Z]+/g))]
+
+//Errors which did not go through the shared web client, holding what was sent
+function raw() {
+  const sent = () => ({method: "get", url: "https://example.invalid/FAKE_PATH?key=FAKE_QUERY", headers: {Authorization: "FAKE_HEADER"}, data: "FAKE_BODY"})
+  const client = new AxiosError("Request failed", "ERR_BAD_REQUEST", sent(), {headers: "FAKE_REQUEST"}, {status: 403, data: "FAKE_REPLY", config: sent()})
+  const other = Object.assign(new TypeError("Other client failed"), {config: sent(), request: {path: "FAKE_REQUEST"}, extra: "FAKE_FIELD"})
+  other.toJSON = () => ({leak: "FAKE_METHOD"})
+  return {client, other}
+}
 
 /**Fail real requests against a local server, and tell what is left of their errors */
 export async function requests() {
@@ -68,4 +86,204 @@ export async function requests() {
     result.unanswered[name] = {leaked: leaks(`${shown(error)} ${error.stack}`), config: error.config ?? null, left: ["request", "input", "url", "cause"].filter(key => key in error), message: typeof error.message}
   }
   return result
+}
+
+/**Mask errors of all kinds */
+export function errors() {
+  let called = 0
+  const getter = () => {
+    called++
+    return "FAKE_GETTER"
+  }
+  const native = new RangeError("native failure")
+  const old = Object.create(Error.prototype)
+  Error.call(old, "ignored")
+  Object.assign(old, {message: "old failure", secret: "FAKE_OLD"})
+  const fields = Object.assign(new Error("fields failure"), {code: "E_FIELDS", status: 418, token: "FAKE_TOKEN", headers: "FAKE_HEADERS"})
+  const accessors = new Error()
+  for (const key of ["message", "code", "status", "config", "response"])
+    Object.defineProperty(accessors, key, {get: getter, enumerable: true})
+  class Named extends Error {
+    get name() {
+      return getter()
+    }
+  }
+  const named = new Named("named failure")
+  const chain = Object.create(new Proxy(Error.prototype, {getPrototypeOf: getter, get: getter, getOwnPropertyDescriptor: getter}))
+  chain.token = "FAKE_CHAIN"
+  const {client, other} = raw()
+  const samples = {native, old, fields, accessors, named, chain, client, other}
+  const masked = Object.fromEntries(Object.entries(samples).map(([name, error]) => [name, mask(error)]))
+  return {
+    masked,
+    called,
+    nested: mask({list: [{error: client}], same: [native, native]}),
+    leaked: leaks(shown(Object.values(samples).map(error => mask({error})))),
+    unchanged: (client.config.headers.Authorization === "FAKE_HEADER") && (other.extra === "FAKE_FIELD"),
+  }
+}
+
+/**Render with plugins failing with raw errors, and return what was printed and sent */
+export async function compute() {
+  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
+  const lines = []
+  console.debug = (...args) => lines.push(util.format(...args))
+  const {client, other} = raw()
+  const ordinary = {name: "ordinary", list: [1, "two", {three: null}], nested: {deep: {value: true}}}
+  const Plugins = {
+    core,
+    async base({data}) {
+      data.user = {avatarUrl: "", createdAt: "2020-01-01T00:00:00Z", repositories: {nodes: [], totalDiskUsage: 0}, contributionsCollection: {totalCommitContributions: 0, restrictedContributionsCount: 0}, calendar: {contributionCalendar: {weeks: []}}}
+    },
+    async ordinary() {
+      return ordinary
+    },
+    async client() {
+      throw client
+    },
+    async other() {
+      throw {error: {message: "Unexpected error", instance: other}}
+    },
+  }
+  const conf = {
+    package: {version: "0.0.0", author: "nobody"},
+    queries: {},
+    settings: {notoken: true, templates: {default: "classic", enabled: []}},
+    templates: {classic: {image: "", style: "", fonts: "", views: [], partials: []}},
+    metadata: {
+      templates: {classic: {check() {}, formats: ["svg"]}},
+      plugins: {core: {inputs: () => ({"config.base64": true, "debug.flags": [], "experimental.features": [], "config.order": []}), extras: () => false}},
+    },
+  }
+  const {rendered} = await metrics({login: "octocat", q: {template: "classic", ordinary: true, client: true, other: true}}, {plugins: {}, conf, convert: "json"}, {Plugins, Templates: {classic: core}})
+  const printed = name => lines.find(line => line.includes(`name: '${name}'`)) ?? ""
+  const list = lines.find((_, i) => / errors !$/.test(lines[i - 1] ?? "")) ?? ""
+  return {
+    results: {client: printed("client"), other: printed("other")},
+    ordinary: [printed("ordinary"), util.inspect({name: "ordinary", result: ordinary}, {depth: Infinity, maxStringLength: 256, getters: true})],
+    list,
+    json: rendered.plugins,
+    leaked: leaks(`${lines.join("\n")} ${JSON.stringify(rendered)}`),
+  }
+}
+
+/**Render the insights page with a fake browser, and return the data given to it */
+export async function insights() {
+  const metrics = (await import("../../../source/app/metrics/index.mjs")).default
+  const {client, other} = raw()
+  metrics.insights = Object.assign(async () => ({rendered: {plugins: {client, other: {error: {instance: other}}, kept: [1]}}, errors: [client]}), {output: metrics.insights.output})
+  utils.axios.get = async () => ({data: ""})
+  let json = ""
+  const page = {
+    async goto() {},
+    async evaluate(_, argument) {
+      json = argument ?? json
+      return ""
+    },
+    async waitForSelector() {},
+  }
+  const imports = {
+    puppeteer: {
+      async launch() {
+        return {
+          async newPage() {
+            return page
+          },
+          async close() {},
+        }
+      },
+    },
+  }
+  await metrics.insights.output({login: "octocat", imports, conf: {settings: {port: 0}}}, {}, {})
+  return {json: JSON.parse(json), leaked: leaks(json)}
+}
+
+//Replace the rendering imported by a file with a fake one
+function fake(parent, source) {
+  registerHooks({
+    resolve: (specifier, context, next) => (specifier === "../metrics/index.mjs") && (context.parentURL?.endsWith(parent)) ? {url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true} : next(specifier, context),
+  })
+}
+
+//Run the action with fake inputs and a fake rendering, and return what it printed until it asked to stop
+async function action(render) {
+  globalThis.__render = render
+  fake("/app/action/index.mjs", "export default async function() { return globalThis.__render() }")
+  for (const key of Object.keys(process.env)) {
+    if (/^(INPUT|GITHUB)_/.test(key))
+      delete process.env[key]
+  }
+  Object.assign(process.env, {INPUT_TOKEN: "MOCKED_TOKEN", INPUT_USER: "octocat", INPUT_USE_MOCKED_DATA: "yes", INPUT_OUTPUT_ACTION: "none", INPUT_PLUGINS_ERRORS_FATAL: "no", INPUT_RETRIES: "1", INPUT_RETRIES_DELAY: "0", INPUT_DEBUG: "no", GITHUB_REPOSITORY: "octocat/hello-world"})
+  const lines = []
+  const {log, warn, error, info, debug} = console
+  for (const method of ["log", "warn", "error", "info", "debug"])
+    console[method] = (...args) => lines.push({method, text: util.format(...args)})
+  //The action stops the program when it is done, which would end the test early
+  const {exit} = process
+  const code = await new Promise(resolve => {
+    process.exit = resolve
+    import("../../../source/app/action/index.mjs")
+  })
+  process.exit = exit
+  process.exitCode = 0
+  Object.assign(console, {log, warn, error, info, debug})
+  return {code, lines}
+}
+
+/**Action with failed plugins */
+export async function action_errors() {
+  const {client, other} = raw()
+  const {code, lines} = await action(() => ({rendered: "", mime: "image/svg+xml", errors: [{name: "client", result: {error: {instance: client}}}, {name: "other", result: other}]}))
+  return {code, list: lines.find(({method, text}) => (method === "warn") && (text.includes("name: 'client'")))?.text ?? "", leaked: leaks(lines.map(({text}) => text).join("\n"))}
+}
+
+/**Action crashing with a raw error */
+export async function action_crash() {
+  const {client} = raw()
+  const {code, lines} = await action(() => {
+    throw client
+  })
+  return {code, crash: lines.filter(({method}) => method === "error").map(({text}) => text), leaked: leaks(lines.map(({text}) => text).join("\n"))}
+}
+
+/**Web server crashing with a raw error, on an image and on insights */
+export async function server() {
+  const {client, other} = raw()
+  globalThis.__errors = {client, other}
+  fake("/app/web/instance.mjs", `
+    export default async function metrics() { throw globalThis.__errors.client }
+    metrics.insights = async function() { return {} }
+    Object.defineProperty(metrics.insights, "plugins", {get() { throw globalThis.__errors.other }})
+  `)
+
+  //Fake settings file, given instead of settings.json (which is never opened)
+  const settings = {token: "MOCKED_TOKEN", mocked: true, port: 0, modes: ["embed", "insights"]}
+  const file = path.join(__metrics, "settings.json")
+  const handle = {async close() {}}
+  const {open, readFile} = fs.promises
+  fs.promises.open = async (target, ...args) => target === file ? handle : open(target, ...args)
+  fs.promises.readFile = async (target, ...args) => target === handle ? JSON.stringify(settings) : readFile(target, ...args)
+
+  //Keep the server to know its port
+  let listening = null
+  const {listen} = express.application
+  express.application.listen = function(...args) {
+    return listening = listen.apply(this, args)
+  }
+  const lines = []
+  console.error = (...args) => lines.push(util.format(...args))
+  const app = (await import("../../../source/app/web/instance.mjs")).default
+  await app()
+  if (!listening.listening)
+    await new Promise(resolve => listening.once("listening", resolve))
+  const statuses = []
+  for (const route of ["/octocat", "/insights/query/octocat/"]) {
+    const response = await fetch(`http://127.0.0.1:${listening.address().port}${route}`)
+    await response.text()
+    statuses.push(response.status)
+  }
+
+  //The server keeps listening, so stop the process once the result is written
+  setTimeout(() => process.exit(0), 500)
+  return {statuses, lines, leaked: leaks(lines.join("\n"))}
 }

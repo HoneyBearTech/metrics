@@ -1,6 +1,10 @@
 //Tests for keeping tokens out of the errors of failed requests
 const esm = require("./esm")
 
+//Summaries of the raw errors of the scenarios
+const client = {name: "AxiosError", message: "Request failed", code: "ERR_BAD_REQUEST", status: 403, site: "https://example.invalid", stack: expect.any(String)}
+const other = {name: "TypeError", message: "Other client failed", site: "https://example.invalid", stack: expect.any(String)}
+
 describe("Errors of failed requests", () => {
   test("keep only the method, the site and the reply", () => {
     const {origin, replied, unanswered, success} = esm("mask-errors.mjs", "requests")
@@ -23,5 +27,67 @@ describe("Errors of failed requests", () => {
     expect(unanswered.refused.config).toEqual({method: "get", url: origin})
     //An address which cannot be read fails before the request is made: its raw copy of the address is removed
     expect(unanswered.invalid.config).toBeNull()
+  })
+
+  test("are shown as a short summary, without running their code", () => {
+    const {masked, called, nested, leaked, unchanged} = esm("mask-errors.mjs", "errors")
+    expect(masked.native).toEqual({name: "RangeError", message: "native failure", stack: expect.stringContaining("RangeError: native failure\n    at ")})
+    expect(masked.old).toEqual({name: "Error", message: "old failure"})
+    expect(masked.fields).toEqual({name: "Error", message: "fields failure", code: "E_FIELDS", status: 418, stack: expect.any(String)})
+    //Reading the list of code lines would call the getter of the message, so it is left out
+    expect(masked.accessors).toEqual({name: "Error"})
+    expect(masked.named).toEqual({message: "named failure"})
+    expect(masked.chain).toEqual({})
+    expect(masked.client).toEqual(client)
+    expect(masked.other).toEqual(other)
+    expect(nested).toEqual({list: [{error: client}], same: [expect.any(Object), expect.any(Object)]})
+    expect(called).toBe(0)
+    expect(leaked).toEqual([])
+    expect(unchanged).toBe(true)
+  })
+
+  test("are summarized in the results and errors printed, and in the JSON output", () => {
+    const {results, ordinary, list, json, leaked} = esm("mask-errors.mjs", "compute")
+    expect(results.client).toContain("status: 403")
+    expect(results.other).toContain("Other client failed")
+    expect(ordinary[0]).toBe(ordinary[1])
+    expect(list).toContain("Other client failed")
+    expect(json.client).toEqual(client)
+    expect(json.other).toEqual({error: {message: "Unexpected error", instance: other}})
+    expect(json.ordinary).toEqual({name: "ordinary", list: [1, "two", {three: null}], nested: {deep: {value: true}}})
+    expect(leaked).toEqual([])
+  })
+
+  test("are summarized in the insights output", () => {
+    const {json, leaked} = esm("mask-errors.mjs", "insights")
+    expect(json).toEqual({rendered: {plugins: {client, other: {error: {instance: other}}, kept: [1]}}, errors: [client]})
+    expect(leaked).toEqual([])
+  })
+
+  test("are summarized in the action's list of failed plugins", () => {
+    const {list, leaked} = esm("mask-errors.mjs", "action_errors")
+    expect(list).toContain("status: 403")
+    expect(list).toContain("Other client failed")
+    expect(leaked).toEqual([])
+  })
+
+  test("are summarized when the action crashes", () => {
+    const {code, crash, leaked} = esm("mask-errors.mjs", "action_crash")
+    expect(code).toBe(1)
+    expect(crash).toHaveLength(1)
+    expect(crash[0]).toContain("message: 'Request failed'")
+    expect(crash[0]).toContain("site: 'https://example.invalid'")
+    expect(leaked).toEqual([])
+  })
+
+  test("are summarized when the web server crashes", () => {
+    const {statuses, lines, leaked} = esm("mask-errors.mjs", "server")
+    //Only the two crashes are printed as objects (the GitHub client prints its own lines)
+    const crashes = lines.filter(line => line.startsWith("{"))
+    expect(statuses).toEqual([500, 500])
+    expect(crashes).toHaveLength(2)
+    expect(crashes[0]).toContain("message: 'Request failed'")
+    expect(crashes[1]).toContain("message: 'Other client failed'")
+    expect(leaked).toEqual([])
   })
 })

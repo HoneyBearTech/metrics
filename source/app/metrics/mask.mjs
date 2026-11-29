@@ -4,7 +4,10 @@ import util from "util"
 //Names of secret settings and request options (such as "token", "oauth.secret" or "committer_token")
 const secrets = /(^|[._])(token|secret|password)$/i
 
-/**Copy of settings or request options with secret values hidden, to be printed in logs (the original is never changed, and it never throws) */
+//Reader of the list of code lines, which native errors give through their own accessor
+const trace = Object.getOwnPropertyDescriptor(new Error(), "stack")?.get
+
+/**Copy of settings, request options or results with secret values hidden and errors summarized, to be printed in logs (the original is never changed, and it never throws) */
 export default function mask(value) {
   try {
     return copy(value, new Map())
@@ -13,6 +16,73 @@ export default function mask(value) {
     //Nothing is shown rather than the original
     return "(masked)"
   }
+}
+
+/**Tell if a value is an error, including one built the old way (none of its code is run) */
+export function isError(value) {
+  if ((typeof value !== "object") || (value === null) || (util.types.isProxy(value)))
+    return false
+  if (util.types.isNativeError(value))
+    return true
+  for (let prototype = Object.getPrototypeOf(value); prototype; prototype = Object.getPrototypeOf(prototype)) {
+    //A proxy cannot be looked into, so less is shown
+    if ((util.types.isProxy(prototype)) || (prototype === Error.prototype))
+      return true
+  }
+  return false
+}
+
+/**Descriptor of a property, own or inherited (null when it cannot be read without running code) */
+function lookup(value, key) {
+  for (let target = value; target; target = Object.getPrototypeOf(target)) {
+    if (util.types.isProxy(target))
+      return null
+    const descriptor = Object.getOwnPropertyDescriptor(target, key)
+    if (descriptor)
+      return descriptor
+  }
+  return undefined
+}
+
+/**Value of an own data property (getters are never called) */
+function own(value, key) {
+  if ((typeof value !== "object") || (value === null) || (util.types.isProxy(value)))
+    return undefined
+  return Object.getOwnPropertyDescriptor(value, key)?.value
+}
+
+/**List of code lines of an error */
+function stack(error) {
+  const descriptor = Object.getOwnPropertyDescriptor(error, "stack")
+  if ((!trace) || (descriptor?.get !== trace))
+    return descriptor?.value
+  //The list is written on its first read, using the name and message: it is only read when neither would run code
+  const plain = ["name", "message"].every(key => {
+    const found = lookup(error, key)
+    return (found === undefined) || ((found !== null) && ("value" in found) && (!["object", "function"].includes(typeof found.value) || (found.value === null)))
+  })
+  return plain ? trace.call(error) : undefined
+}
+
+/**Short summary of an error: what was sent with a failed request, and any other field, is left out */
+function summary(error) {
+  let site
+  try {
+    site = new URL(own(own(error, "config"), "url")).origin
+  }
+  catch {
+    site = undefined
+  }
+  const fields = {
+    //The name is usually inherited from the kind of error
+    name: lookup(error, "name")?.value,
+    message: own(error, "message"),
+    code: own(error, "code"),
+    status: own(error, "status") ?? own(own(error, "response"), "status"),
+    site: site === "null" ? undefined : site,
+    stack: stack(error),
+  }
+  return Object.fromEntries(Object.entries(fields).filter(([_, field]) => ["string", "number"].includes(typeof field)))
 }
 
 /**Value shown for a secret (empty ones are left, to show that they are not set) */
@@ -29,6 +99,8 @@ function copy(value, copies) {
   //The kind of a value is found without reading it, as reading may run its code (a proxy can do so on every look, so it comes first)
   if (util.types.isProxy(value))
     return "(object)"
+  if (isError(value))
+    return summary(value)
   if (util.types.isDate(value))
     return new Date(Date.prototype.getTime.call(value))
   //Reuse copies, so that an object referring back to itself does not loop forever
@@ -46,9 +118,9 @@ function copy(value, copies) {
     Set.prototype.forEach.call(value, entry => result.add(copy(entry, copies)))
     return result
   }
-  //Buffers, errors and other built-in kinds that hold data which can't be copied safely are not shown
-  const {isAnyArrayBuffer, isBoxedPrimitive, isNativeError, isPromise, isRegExp, isWeakMap, isWeakSet} = util.types
-  if ((ArrayBuffer.isView(value)) || ([isAnyArrayBuffer, isBoxedPrimitive, isNativeError, isPromise, isRegExp, isWeakMap, isWeakSet].some(is => is(value))))
+  //Buffers and other built-in kinds that hold data which can't be copied safely are not shown
+  const {isAnyArrayBuffer, isBoxedPrimitive, isPromise, isRegExp, isWeakMap, isWeakSet} = util.types
+  if ((ArrayBuffer.isView(value)) || ([isAnyArrayBuffer, isBoxedPrimitive, isPromise, isRegExp, isWeakMap, isWeakSet].some(is => is(value))))
     return "(object)"
   //Lists, plain objects and class instances are copied
   const list = Array.isArray(value)
