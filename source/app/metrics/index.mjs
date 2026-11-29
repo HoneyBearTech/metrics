@@ -1,6 +1,7 @@
 //Imports
 import ejs from "ejs"
 import util from "util"
+import mask from "./mask.mjs"
 import * as utils from "./utils.mjs"
 import verification from "./verify.mjs"
 
@@ -11,7 +12,7 @@ export default async function metrics({login, q}, {graphql, rest, plugins, conf,
     //Debug
     login = login.replace(/[\n\r]/g, "")
     console.debug(`metrics/compute/${login} > start`)
-    console.debug(util.inspect(q, {depth: Infinity, maxStringLength: 256}))
+    console.debug(util.inspect(mask(q), {depth: Infinity, maxStringLength: 256}))
 
     //Load template
     const template = q.template || conf.settings.templates.default
@@ -139,7 +140,7 @@ export default async function metrics({login, q}, {graphql, rest, plugins, conf,
           return "<p>⚠️ Failed to execute embed function: invalid arguments</p>"
         }
         console.debug(`metrics/compute/${login} > embed called with`)
-        console.debug(q)
+        console.debug(mask(q))
         let {base} = q
         q = {..._q, ...Object.fromEntries(Object.keys(Plugins).map(key => [key, false])), ...Object.fromEntries(conf.settings.plugins.base.parts.map(part => [`base.${part}`, false])), template: q.repo ? "repository" : "classic", ...q}
         //Translate action syntax to web syntax

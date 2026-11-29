@@ -1,4 +1,6 @@
 //Imports
+import axios from "axios"
+import express from "express"
 import fs from "fs"
 import * as yaml from "js-yaml"
 import path from "path"
@@ -81,4 +83,60 @@ export async function declared() {
     }
   }
   return result
+}
+
+/**Start the web server with fake settings, send it a request with tokens, and return what the six prints of settings and request options wrote */
+export async function server() {
+  //Fake settings file, given instead of settings.json (which is never opened)
+  const settings = {
+    token: "FAKE_GITHUB",
+    debug: true,
+    mocked: true,
+    port: 0,
+    control: {token: "FAKE_CONTROL"},
+    oauth: {id: "visible", secret: "FAKE_OAUTH"},
+    extras: {features: ["metrics.run.user.template"]},
+    plugins: {pagespeed: {token: "FAKE_PAGESPEED"}, stargazers: {"worldmap.token": "FAKE_WORLDMAP"}},
+  }
+  const file = path.join(__metrics, "settings.json")
+  const fake = {async close() {}}
+  const {open, readFile} = fs.promises
+  fs.promises.open = async (target, ...args) => target === file ? fake : open(target, ...args)
+  fs.promises.readFile = async (target, ...args) => target === fake ? JSON.stringify(settings) : readFile(target, ...args)
+
+  //No request leaves the machine, and the markdown template of the request embeds another render (which stops early on an unknown template)
+  const {fetch} = globalThis
+  globalThis.fetch = async () => {
+    throw new Error("offline")
+  }
+  axios.get = async () => ({data: `{% await embed("example", {template: "unknown", pagespeed_token: ["FAKE", "EMBED"].join("_")}) %}`})
+
+  //Keep the server to know its port
+  let listening = null
+  const {listen} = express.application
+  express.application.listen = function(...args) {
+    return listening = listen.apply(this, args)
+  }
+  const lines = []
+  console.debug = (...args) => lines.push(util.format(...args))
+  const app = (await import("../../../source/app/web/instance.mjs")).default
+  await app()
+  if (!listening.listening)
+    await new Promise(resolve => listening.once("listening", resolve))
+
+  const query = "template=markdown&config.output=markdown&markdown=https%3A%2F%2Fexample.invalid%2Ftemplate.md&token=FAKE_REQUEST&pagespeed.token=FAKE_FIRST&pagespeed.token=FAKE_SECOND"
+  const response = await fetch(`http://127.0.0.1:${listening.address().port}/octocat?${query}`)
+  await response.text()
+
+  //The server keeps listening, so stop the process once the result is written
+  setTimeout(() => process.exit(0), 500)
+  const following = pattern => lines.filter((_, i) => pattern.test(lines[i - 1] ?? ""))
+  return {
+    settings: lines.filter(line => /^\{[\s\S]*mocked: true/.test(line)),
+    request: lines.filter(line => line.startsWith("metrics/app/octocat > {")),
+    compute: following(/^metrics\/compute\/octocat > start$/),
+    embed: following(/^metrics\/compute\/octocat > embed called with$/),
+    inputs: lines.filter(line => line.startsWith("metrics/inputs > core > {")),
+    leaked: [...new Set(lines.join("\n").match(/FAKE_[A-Z]+/g))],
+  }
 }

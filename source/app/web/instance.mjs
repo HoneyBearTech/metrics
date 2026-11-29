@@ -10,6 +10,7 @@ import cache from "memory-cache"
 import url from "url"
 import util from "util"
 import mocks from "../../../tests/mocks/index.mjs"
+import mask from "../metrics/mask.mjs"
 import metrics from "../metrics/index.mjs"
 import presets from "../metrics/presets.mjs"
 import setup from "../metrics/setup.mjs"
@@ -94,7 +95,7 @@ export default async function({sandbox = false} = {}) {
     conf.settings.token = "MOCKED_TOKEN"
   }
   if (debug)
-    console.debug(util.inspect(conf.settings, {depth: Infinity, maxStringLength: 256}))
+    console.debug(util.inspect(mask(conf.settings), {depth: Infinity, maxStringLength: 256}))
 
   //Load octokits
   const api = {graphql: octokitGraphql.defaults({headers: {authorization: `token ${token}`}, baseUrl: conf.settings.api?.graphql ?? undefined}), rest: new Octokit({auth: token, baseUrl: conf.settings.api?.rest ?? undefined})}
@@ -507,7 +508,7 @@ export default async function({sandbox = false} = {}) {
       //Compute rendering
       try {
         //Prepare settings
-        console.debug(`metrics/app/${login} > ${util.inspect(q, {depth: Infinity, maxStringLength: 256})}`)
+        console.debug(`metrics/app/${login} > ${util.inspect(mask(q), {depth: Infinity, maxStringLength: 256})}`)
         const octokit = {...api, ...uapi(req.headers["x-metrics-session"])}
         let uconf = conf
         if ((octokit.login) && (conf.settings.extras?.logged) && (uconf.settings.extras?.features !== true)) {

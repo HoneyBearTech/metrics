@@ -38,4 +38,16 @@ describe("Masking of secrets", () => {
     for (const option of options)
       expect(option).toMatchObject({listed: true, masked: true})
   })
+
+  test("keeps tokens out of the settings and request options printed by the web server", () => {
+    const {leaked, ...prints} = esm("mask.mjs", "server")
+    //Each print happened and shows that a value was hidden
+    expect(Object.fromEntries(Object.entries(prints).map(([name, lines]) => [name, lines.length]))).toMatchObject({settings: 2, request: 1, compute: 2, embed: 1})
+    expect(prints.inputs.length).toBeGreaterThan(0)
+    for (const lines of Object.values(prints)) {
+      for (const line of lines)
+        expect(line).toContain("(masked)")
+    }
+    expect(leaked).toEqual([])
+  })
 })
