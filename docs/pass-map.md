@@ -62,3 +62,4 @@
 | 2026-11-24 | js-yaml-5 | js-yaml 5.5.0 with the same generated files; empty template details, merge keys and dates in presets kept as before | #136 |
 | 2026-11-24 | majors-review-3 | Review of six majors: express-rate-limit 8, yargs-parser 22 and purgecss 9 as they are; octokit and svgo 4 after named imports; emoji-name-map 2 not taken | #137 |
 | 2026-11-27 | named-imports | octokit and svgo loaded by name, so Renovate's #133 (octokit 22 and 9) and #130 (svgo 4.1.0) can go in as they are; no package changes | #139 |
+| 2026-11-29 | mask-debug-tokens | Tokens, secrets and passwords hidden in the six log lines that print settings or request options; masked copy holds only data; tests for the rule, every declared token option and the six lines; security notes updated | #142 |

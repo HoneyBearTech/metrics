@@ -605,3 +605,18 @@ PR #15 added the label `openssf` to `renovate.json`. Its own spelling check flag
   - An earlier local run had browser test failures (star lists, music, and a run of Action tests after one hung). None came back in the reruns, with any package set, and CI passed, so they came from this machine's browser, not the change.
   - The plan check and plain-English review were skipped (their review service is at its monthly limit).
 - **Rejected findings:** none.
+
+## 2026-11-29 - mask-debug-tokens
+
+- **Mask by name, not by plugin list:** a setting or request option is secret when its name is `token`, `secret` or `password`, or ends in one after a `.` or `_`, in any letter case. It matches exactly the 13 token options the plugins declare and nothing else, and it works for the first settings print, which runs before the plugin list is loaded. A test checks every declared token option against the rule, so a new one can't slip through.
+- **Rejected:** a list built from the plugin files (not loaded yet at the first print, and misses the sign-in secret and control token); a wider pattern such as `key` (would hide harmless settings); not printing the settings at all (the roadmap asked to mask, and the settings help when debugging).
+- **Empty values stay visible**, so the log still shows whether a token is set. A secret holding a list (a repeated `?pagespeed.token=` in an address) is hidden as a whole.
+- **The printed copy holds only data:** getters become `(getter)`, functions `(function)`, buffers, errors and similar built-in values `(object)`, and class instances plain copies. The kind of a value is found without reading it, so masking never runs the original's code or changes it.
+- **Why the extra care:** the audit showed that a value built by a template (which can pass anything to `embed()`) could otherwise bring a secret back when it was printed. The two security reviews found the six log lines only ever get plain data from settings and web requests, so this was not reachable from outside; fixing it was cheap and settled the disagreement.
+- **Checks:**
+  - two fix rounds after the audit; the audit then approved with no findings;
+  - tests: lint and the plugin tests (17 suites, 134 passed on the final version), one picture part on this machine, and the six log lines tested end to end with fake settings and a fake request; QA passed;
+  - the security pass and the second security review: clear;
+  - the plan check found four gaps (testing the settings print, repeated options, the assurance case page, the exact name rule), all taken into the plan.
+- **Rejected findings:** masking `apiToken` and `authorization` too (QA): no setting or option uses them, and the approved rule stays as it was; noted on the roadmap.
+- **Left for later:** tokens in error messages, other raw values in the inputs log, secrets inside addresses (all on the roadmap).
