@@ -30,6 +30,37 @@ import util from "util"
 import xmlformat from "xml-formatter"
 prism_lang()
 
+//Failed requests keep only their method and site, as the headers, address, body and password sent may carry tokens
+axios.interceptors.response.use(undefined, error => {
+  strip(error)
+  throw error
+})
+
+/**Remove what was sent from the error of a failed request, which is changed in place (it never throws) */
+function strip(error) {
+  //Each step is tried on its own, so that one failing does not keep the others from running
+  const attempt = step => {
+    try {
+      return step()
+    }
+    catch {
+      return undefined
+    }
+  }
+  const sent = config => {
+    const method = attempt(() => config.method)
+    const site = attempt(() => new URL(config.url, config.baseURL).origin)
+    return {method, ...((site) && (site !== "null") ? {url: site} : null)}
+  }
+  for (const target of [error, attempt(() => error.response)]) {
+    attempt(() => (target.config) && (target.config = sent(target.config)))
+    attempt(() => delete target.request)
+  }
+  //Raw addresses of address errors, and the underlying error (which can hold them too)
+  for (const key of ["input", "base", "url", "cause"])
+    attempt(() => delete error[key])
+}
+
 //Exports
 export { axios, d3, emoji, fs, git, minimatch, opengraph, os, paths, processes, sharp, url, util }
 
