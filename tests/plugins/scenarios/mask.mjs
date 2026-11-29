@@ -51,15 +51,56 @@ export function unusual() {
   const masked = mask(loop)
   mask(getter)
   const kept = mask({date, set, callback: values, nothing: null})
+  JSON.stringify(mask(getter))
+  util.inspect(mask(getter))
   return {
     loop: util.inspect(masked),
     looped: (masked.self === masked) && (masked.list[0] === masked),
     called,
-    kept: (kept.date === date) && (kept.set === set) && (kept.callback === values) && (kept.nothing === null),
+    kept: {date: kept.date.getTime(), set: [...kept.set], callback: kept.callback, nothing: kept.nothing, getter: mask(getter).value},
     query: util.inspect(mask(query)),
     deep: util.inspect(mask(deep), {depth: Infinity}).includes("FAKE_DEEP"),
     primitives: [mask("text"), mask(1), mask(null), mask(undefined) ?? "undefined"],
   }
+}
+
+/**Print the copy of values that could show a secret when printed, in both ways the log prints them */
+export function printed() {
+  class Options {
+    constructor() {
+      this.user = "visible"
+      this.password = "FAKE_FIELD"
+    }
+    toJSON() {
+      return {leak: "FAKE_METHOD"}
+    }
+  }
+  const getter = {
+    get nested() {
+      return {token: "FAKE_GETTER"}
+    },
+    get secret() {
+      return "FAKE_SECRET_GETTER"
+    },
+  }
+  const samples = {
+    instance: {nested: new Options()},
+    map: {nested: new Map([["token", "FAKE_KEY"], ["inner", {token: "FAKE_INNER"}], [{token: "FAKE_OBJECT_KEY"}, "visible"]])},
+    set: {nested: new Set([{token: "FAKE_SET"}])},
+    getter,
+    toJSON: {
+      token: "FAKE_TOKEN",
+      toJSON() {
+        return {token: "FAKE_JSON"}
+      },
+    },
+    inherited: {nested: Object.create(Object.assign(Object.create(null), {toJSON: () => "FAKE_INHERITED"}))},
+    callback: {nested: Object.assign(() => null, {token: "FAKE_FUNCTION"})},
+    date: {nested: Object.assign(new Date(0), {token: "FAKE_DATE"})},
+    parameters: {nested: new URLSearchParams({token: "FAKE_PARAMETER"})},
+    buffer: {nested: Buffer.from("FAKE_BUFFER")},
+  }
+  return Object.fromEntries(Object.entries(samples).map(([name, sample]) => [name, {inspect: util.inspect(mask(sample), {depth: Infinity}), json: JSON.stringify(mask(sample))}]))
 }
 
 /**Every token option declared by the plugins, with both of its names */

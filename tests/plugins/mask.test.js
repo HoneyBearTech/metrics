@@ -26,10 +26,26 @@ describe("Masking of secrets", () => {
     expect(result.loop).not.toContain("FAKE_TOKEN")
     expect(result.looped).toBe(true)
     expect(result.called).toBe(0)
-    expect(result.kept).toBe(true)
+    expect(result.kept).toEqual({date: 0, set: [1], callback: "(function)", nothing: null, getter: "(getter)"})
     expect(result.query).toBe("[Object: null prototype] { token: '(masked)' }")
     expect(result.deep).toBe(false)
     expect(result.primitives).toEqual(["text", 1, null, "undefined"])
+  })
+
+  test("leaves nothing in the copy that could show a secret when printed", () => {
+    const result = esm("mask.mjs", "printed")
+    for (const {inspect, json} of Object.values(result)) {
+      expect(inspect).not.toContain("FAKE")
+      expect(json).not.toContain("FAKE")
+    }
+    expect(JSON.parse(result.instance.json)).toEqual({nested: {user: "visible", password: "(masked)"}})
+    expect(result.map.inspect).toContain("'token' => '(masked)'")
+    expect(result.set.inspect).toContain("token: '(masked)'")
+    expect(JSON.parse(result.getter.json)).toEqual({nested: "(getter)", secret: "(masked)"})
+    expect(JSON.parse(result.toJSON.json)).toEqual({token: "(masked)", toJSON: "(function)"})
+    expect(JSON.parse(result.callback.json)).toEqual({nested: "(function)"})
+    expect(JSON.parse(result.parameters.json)).toEqual({nested: "(object)"})
+    expect(JSON.parse(result.buffer.json)).toEqual({nested: "(object)"})
   })
 
   test("covers every token option declared by the plugins", () => {
