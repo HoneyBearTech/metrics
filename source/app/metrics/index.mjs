@@ -1,7 +1,7 @@
 //Imports
 import ejs from "ejs"
 import util from "util"
-import mask from "./mask.mjs"
+import mask, {stringify} from "./mask.mjs"
 import * as utils from "./utils.mjs"
 import verification from "./verify.mjs"
 
@@ -31,6 +31,7 @@ export default async function metrics({login, q}, {graphql, rest, plugins, conf,
       templates: Templates,
       metadata: conf.metadata,
       ...utils,
+      mask,
       ...utils.formatters({timeZone: q["config.timezone"]}),
       ...(/markdown/.test(convert)
         ? {
@@ -89,14 +90,14 @@ export default async function metrics({login, q}, {graphql, rest, plugins, conf,
       if (die)
         throw new Error("An error occurred during rendering, dying")
       else
-        console.debug(util.inspect(errors, {depth: Infinity, maxStringLength: 256}))
+        console.debug(util.inspect(mask(errors), {depth: Infinity, maxStringLength: 256}))
     }
 
     //JSON output
     if (convert === "json") {
       console.debug(`metrics/compute/${login} > json output`)
       const cache = new WeakSet()
-      const rendered = JSON.parse(JSON.stringify(data, (key, value) => {
+      const rendered = JSON.parse(stringify(data, (key, value) => {
         if ((value instanceof Set) || (Array.isArray(value)))
           return [...value]
         if (value instanceof Map)
@@ -301,7 +302,7 @@ metrics.insights.output = async function({login, imports, conf}, {graphql, rest,
     const page = await browser.newPage()
     console.debug(`metrics/compute/${login} > insights > generating data`)
     const result = await metrics.insights({login}, {graphql, rest, conf}, {Plugins, Templates})
-    const json = JSON.stringify(result)
+    const json = stringify(result)
     await page.goto(`${server}/insights/${login}?embed=1&localstorage=1`)
     await page.evaluate(async json => localStorage.setItem("local.metrics", json), json) //eslint-disable-line no-undef
     await page.goto(`${server}/insights/${login}?embed=1&localstorage=1`)

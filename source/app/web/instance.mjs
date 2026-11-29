@@ -10,7 +10,7 @@ import cache from "memory-cache"
 import url from "url"
 import util from "util"
 import mocks from "../../../tests/mocks/index.mjs"
-import mask from "../metrics/mask.mjs"
+import mask, {stringify} from "../metrics/mask.mjs"
 import metrics from "../metrics/index.mjs"
 import presets from "../metrics/presets.mjs"
 import setup from "../metrics/setup.mjs"
@@ -343,6 +343,9 @@ export default async function({sandbox = false} = {}) {
   //Pending requests
   const pending = new Map()
 
+  //Copy of insights data as sent in JSON, with errors summarized (only the copy is kept in cache)
+  const summarized = value => (typeof value === "object") ? JSON.parse(stringify(value)) : value
+
   //Metrics insights
   if (conf.settings.modes.includes("insights")) {
     console.debug("metrics/app > setup insights mode")
@@ -399,12 +402,12 @@ export default async function({sandbox = false} = {}) {
         const callbacks = {
           async plugin(login, plugin, success, result) {
             console.debug(`metrics/app/${login}/insights/plugins > ${plugin} > ${success ? "success" : "failure"}`)
-            cache.put(`insights.${login}.${plugin}`, result)
+            cache.put(`insights.${login}.${plugin}`, summarized(result))
           },
         }
         ;(async () => {
           try {
-            const json = await metrics.insights({login}, {...api, ...uapi(req.headers["x-metrics-session"]), conf, callbacks}, {Plugins, Templates})
+            const json = summarized(await metrics.insights({login}, {...api, ...uapi(req.headers["x-metrics-session"]), conf, callbacks}, {Plugins, Templates}))
             //Cache
             cache.put(`insights.${login}`, json)
             if ((!debug) && (cached)) {
@@ -433,7 +436,7 @@ export default async function({sandbox = false} = {}) {
           return res.status(500).send(`Internal Server Error: failed to execute request ${request} (this may be the result of a timeout, or it could be a GitHub bug)`)
         }
         //General error
-        console.error(error)
+        console.error(util.inspect(mask(error), {depth: Infinity}))
         return res.status(500).send("Internal Server Error: failed to process metrics correctly")
       }
       finally {
@@ -567,7 +570,7 @@ export default async function({sandbox = false} = {}) {
           return res.status(500).send(`Internal Server Error: failed to execute request ${request} (this may be the result of a timeout, or it could be a GitHub bug)`)
         }
         //General error
-        console.error(error)
+        console.error(util.inspect(mask(error), {depth: Infinity}))
         return res.status(500).send("Internal Server Error: failed to process metrics correctly")
       }
       finally {

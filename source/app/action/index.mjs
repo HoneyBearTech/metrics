@@ -8,6 +8,7 @@ import paths from "path"
 import {simpleGit as sgit} from "simple-git"
 import util from "util"
 import mocks from "../../../tests/mocks/index.mjs"
+import mask from "../metrics/mask.mjs"
 import metrics from "../metrics/index.mjs"
 import presets from "../metrics/presets.mjs"
 import setup from "../metrics/setup.mjs"
@@ -407,7 +408,7 @@ function quit(reason) {
       const {rendered, mime, errors} = await metrics({login: user, q}, {graphql, rest, plugins, conf, die, verify, convert}, {Plugins, Templates})
       if (errors.length) {
         console.warn(`::group::${errors.length} error(s) occurred`)
-        console.warn(util.inspect(errors, {depth: Infinity, maxStringLength: 256}))
+        console.warn(util.inspect(mask(errors), {depth: Infinity, maxStringLength: 256}))
         console.warn("::endgroup::")
       }
       return {rendered, mime}
@@ -716,7 +717,7 @@ function quit(reason) {
   }
   //Errors
   catch (error) {
-    console.error(error)
+    console.error(util.inspect(mask(error), {depth: Infinity}))
     //Print debug buffer if debug was not enabled (if it is, it's already logged on the fly)
     if (!DEBUG) {
       for (const log of [info.break(), "An error occurred, logging debug message :", ...debugged])
