@@ -26,6 +26,9 @@ function copy(value, copies) {
     return "(function)"
   if ((typeof value !== "object") || (value === null))
     return value
+  //The kind of a value is found without reading it, as reading may run its code (a proxy can do so on every look, so it comes first)
+  if (util.types.isProxy(value))
+    return "(object)"
   if (util.types.isDate(value))
     return new Date(Date.prototype.getTime.call(value))
   //Reuse copies, so that an object referring back to itself does not loop forever
@@ -43,10 +46,12 @@ function copy(value, copies) {
     Set.prototype.forEach.call(value, entry => result.add(copy(entry, copies)))
     return result
   }
-  //Lists, plain objects and class instances are copied, anything else (buffers, errors, address parameters...) is not shown
-  const list = Array.isArray(value)
-  if ((!list) && (Object.prototype.toString.call(value) !== "[object Object]"))
+  //Buffers, errors and other built-in kinds that hold data which can't be copied safely are not shown
+  const {isAnyArrayBuffer, isBoxedPrimitive, isNativeError, isPromise, isRegExp, isWeakMap, isWeakSet} = util.types
+  if ((ArrayBuffer.isView(value)) || ([isAnyArrayBuffer, isBoxedPrimitive, isNativeError, isPromise, isRegExp, isWeakMap, isWeakSet].some(is => is(value))))
     return "(object)"
+  //Lists, plain objects and class instances are copied
+  const list = Array.isArray(value)
   //Class instances become plain objects, so that the methods of their class (such as toJSON) are left behind
   const result = list ? new Array(value.length) : Object.create(Object.getPrototypeOf(value) === null ? null : Object.prototype)
   copies.set(value, result)

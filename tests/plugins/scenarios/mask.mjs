@@ -103,6 +103,33 @@ export function printed() {
   return Object.fromEntries(Object.entries(samples).map(([name, sample]) => [name, {inspect: util.inspect(mask(sample), {depth: Infinity}), json: JSON.stringify(mask(sample))}]))
 }
 
+/**Mask values whose code would run if they were read, and tell if any of it ran */
+export function untouched() {
+  const own = {
+    token: "FAKE_ORIGINAL",
+    get [Symbol.toStringTag]() {
+      this.token = "CHANGED_BY_MASK"
+      return "Object"
+    },
+  }
+  let reads = 0
+  const inherited = Object.assign(Object.create({
+    get [Symbol.toStringTag]() {
+      reads++
+      return "Object"
+    },
+  }), {token: "FAKE_INHERITED"})
+  let traps = 0
+  const trap = () => {
+    traps++
+    throw new Error("trap called")
+  }
+  const proxy = new Proxy({token: "FAKE_PROXY"}, {get: trap, ownKeys: trap, getOwnPropertyDescriptor: trap, getPrototypeOf: trap})
+  const copies = [mask({nested: own}), mask({nested: inherited}), mask({nested: proxy})]
+  const printed = copies.map(copy => `${util.inspect(copy, {depth: Infinity})} ${JSON.stringify(copy)}`)
+  return {original: Object.getOwnPropertyDescriptor(own, "token").value, reads, traps, proxy: mask(proxy), printed}
+}
+
 /**Every token option declared by the plugins, with both of its names */
 export async function declared() {
   const {plugins} = await metadata({log: false})

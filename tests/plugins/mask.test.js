@@ -44,8 +44,21 @@ describe("Masking of secrets", () => {
     expect(JSON.parse(result.getter.json)).toEqual({nested: "(getter)", secret: "(masked)"})
     expect(JSON.parse(result.toJSON.json)).toEqual({token: "(masked)", toJSON: "(function)"})
     expect(JSON.parse(result.callback.json)).toEqual({nested: "(function)"})
-    expect(JSON.parse(result.parameters.json)).toEqual({nested: "(object)"})
+    expect(JSON.parse(result.parameters.json)).toEqual({nested: {}})
     expect(JSON.parse(result.buffer.json)).toEqual({nested: "(object)"})
+  })
+
+  test("runs no code of the original, which is left unchanged", () => {
+    const {original, reads, traps, proxy, printed} = esm("mask.mjs", "untouched")
+    expect(original).toBe("FAKE_ORIGINAL")
+    expect(reads).toBe(0)
+    expect(traps).toBe(0)
+    expect(proxy).toBe("(object)")
+    expect(printed).toHaveLength(3)
+    for (const text of printed) {
+      expect(text).not.toContain("FAKE")
+      expect(text).not.toContain("CHANGED")
+    }
   })
 
   test("covers every token option declared by the plugins", () => {
