@@ -13,7 +13,7 @@ The repo's guidelines let a major update in only when a review here names the pu
 | PR | Package | From → to | Package verdict | Can the PR be merged today? |
 |---|---|---|---|---|
 | #149 | `dprint` | 0.65.0 → **0.66.1** | Take as is | **No**: its spelling run never started (see below) |
-| #153 | `puppeteer` and `puppeteer-core` | 25.19.0 → **26.0.0** | Take after a change: a real run of the live-site plugins on the head to be merged | **No**: its spelling run never started (see below). The real run was done on 2026-12-07 in pull request #159 and passed apart from the achievements backup (see its section) |
+| #153 | `puppeteer` and `puppeteer-core` | 25.19.0 → **26.0.0** | Take after a change: a real run of the live-site plugins on the head to be merged | **No**: its spelling run never started (see below). The real run was done on 2026-12-07 in pull request #159 and passed apart from the achievements backup; `16personalities` couldn't be checked against a working page (see its section) |
 
 Both versions are more than 3 days old. Each package's integrity hash matches the registry. Neither adds or changes an install script. npm's warning count stays at 28 with either one.
 
@@ -26,7 +26,7 @@ Both versions are more than 3 days old. Each package's integrity hash matches th
 
 **These recommendations hold only for the versions named.** Rule 5 of the merge rules lets a major update in only when a review on `master` names the pull request and recommends the exact version it now updates to. If #149 or #153 moves to any other version, this review no longer qualifies it: the checks have to be repeated, and a new or updated review naming that version has to be on `master` before it is merged. `dprint` 0.66.2 came out on 2026-12-06, so Renovate may move #149 soon.
 
-The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` the verdict asked for a real run of the live-site plugins, so it isn't "take as is". That check was run on 2026-12-07 in pull request #159 and passed apart from the achievements backup (see its section). Neither pull request can be merged yet, because one of their required checks didn't run.
+The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` the verdict asked for a real run of the live-site plugins, so it isn't "take as is". That check was run on 2026-12-07 in pull request #159 and passed apart from the achievements backup; `16personalities` couldn't be checked against a working page (see its section). Neither pull request can be merged yet, because one of their required checks didn't run.
 
 ## The spelling check didn't start on new pull requests
 
@@ -87,7 +87,7 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 2. **This review's pull request.** Once it is on `master`, #149 and #153 can qualify.
 3. **#154 first** (it is a security fix), **then #144, #145, #146, #147, #150 and #155**, one at a time. All seven still need Renovate to update them and their checks to pass again before merging: #157 was merged into `master` after the checks reviewed here ran (rule 6), and the commits pushed next weren't spell-checked.
 4. **#151 and #152:** they change workflows, so they are Sean's call.
-5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. The real run of the live-site plugins that #153 needed was run on 2026-12-07 in pull request #159 and passed apart from the achievements backup, described in its section.
+5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. The real run of the live-site plugins that #153 needed was run on 2026-12-07 in pull request #159 and passed apart from the achievements backup; `16personalities` couldn't be checked against a working page. Both are described in its section.
 
 ## Each update
 
@@ -216,16 +216,16 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 | Plugin | `master` (25.19.0) | Branch (26.0.0) |
 |---|---|---|
 | `music` | 12 tracks found, 4 shown with names | the same counts |
-| `skyline` | an animation, 387752 bytes | an animation, 384916 bytes |
-| `screenshot` | a 384 by 383 picture, 36086 bytes | the identical picture |
+| `skyline` | an animation, decoded image size 290796 bytes | an animation, decoded image size 288668 bytes |
+| `screenshot` | a 384 by 383 picture, decoded image size 27048 bytes | the identical picture (the same SHA-256) |
 | `achievements` | 12 entries | the same titles, ranks and values |
 | `starlists`, HoneyBearTech | no star lists | no star lists |
 | `starlists`, `lowlighter` | 7 lists found, 2 shown with 2 repositories each | the same names and counts |
 | `topics`, HoneyBearTech | no topics | no topics |
 | `topics`, `lowlighter` | 13 topics | the same 13 topics |
-| `16personalities` | "Unexpected error" | the same error |
+| `16personalities` (not checked against a working page) | "Unexpected error" with both addresses tried | the same error |
 
 - **Browser errors:** none showed only on the branch, and neither side had an uncaught page error. Both sides had the same console errors: refused connections to GitHub's usage statistics and to a tag manager, a script for icons that the skyline page couldn't load, and a "not found" for the personality profile. How often the first one showed varied a little from run to run.
-- **Limits:** `16personalities` ran only with a placeholder profile address, so only its failure was compared. The job's plan lets a section that already fails or is empty on `master` pass if it looks the same on both. HoneyBearTech has no star lists or topics, so another public account, `lowlighter`, was used as well for those two.
+- **Limits:** `16personalities` couldn't be checked against a working page. The runs above used a placeholder profile address that doesn't exist. A second run of only this plugin, on both versions from 21:38 to 21:39 UTC, used the profile address in the repository's test settings. The page loaded and showed a profile's results, but it no longer has the parts the plugin reads, so the section failed the same way on both, and the branch had no browser error that `master` didn't. The job's plan lets a section that already fails or is empty on `master` pass if it looks the same on both, but this doesn't show that the plugin can read a page with 26.0.0, so it isn't counted as passed. HoneyBearTech has no star lists or topics, so another public account, `lowlighter`, was used as well for those two.
 - **Achievements backup:** it failed the same way on both. Forced, each version opened GitHub's search page four times, read none of the totals, and the section failed. Signed out, that page no longer shows a user count, which the plugin needs. Normal runs get the totals from GitHub's API and don't use the backup. So this condition of the check couldn't be met on either version. The decision on it is recorded in the job's notes.
 - **Found on `master`, not caused by the update:** `music` shows no cover picture for the tracks of a Spotify playlist. The artwork was empty on both sides.
