@@ -53,11 +53,15 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 
 - Spelling check passing: flagged words added to its dictionary (PR #11, `renovatebot` from Renovate's setup in PR #27, and `openssf` from its label config in PR #30; `dayjs`, `automerge` and `minimumreleaseage` from the Renovate jobs in PR #41)
 
+- Pull request runs start again (2026-12-07): from about 2026-12-03 the spelling and labeling runs started for a pull request ended in "startup failure", because GitHub began blocking `pull_request_target` on public repositories by default. Sean added an Actions policy that allows it; PR #157 also changed rule 3 of the merge rules so one real spelling check is enough.
+
 ## In progress
 
 - **Merging the safe Renovate PRs one at a time** under the merge rule in the repo's guidelines (PR #40): #21 merged; then #23, #18, #17, #16, #19, #31, #32, then #24 and #29. #28 (a workflow update) stays for Sean.
 
 - **Renovate's first 15 update PRs** (review: `docs/reports/2026-11-20-renovate-review.md`): 11 to merge one at a time (7 now, 4 once their build and test pass), 2 needing a fix first (fixed in PR #36), 2 to close.
+
+- **Renovate's 11 open PRs** (review: `docs/reports/2026-12-07-majors-review.md`, PR #158): merge one at a time once Renovate has updated each and all its checks pass, #154 (security) first. dprint 0.66.1 (#149) as is; puppeteer 26.0.0 (#153) after one real run of the plugins that read live sites. #151 and #152 are workflow updates for Sean.
 
 ## Next
 
@@ -67,7 +71,6 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - **PageSpeed address handling:** an address starting with capital `HTTPS://` still gets a second `https://` added (the prefix check is case-sensitive), and the address is put into the request to Google without encoding. Both predate PR #70.
 - **npm warnings in the build log:** deprecated packages, the security audit count and install scripts awaiting approval. Dependency upkeep, through Renovate and its reviews.
 - **Notable counting bug:** issues and pull requests in the same repository count as one (`source/plugins/notable/index.mjs:50` and `:65`). No test covers those modes.
-- **Pull request runs don't start** (for the owner): since about 2026-12-03 the spelling and labeling runs started for a pull request end in "startup failure" on every new pull request, and the pull request page doesn't show them. Nothing in the repository changed then, so it's most likely an Actions setting. Until it's fixed no pull request gets a real spelling check after it is opened, so no Renovate pull request meets rule 3 of the merge rules (PR #157).
 - **Spelling dictionary upkeep:** new words added later make the spelling check fail until they're added to `.github/actions/spelling/expect.txt`. Spelling isn't a required check, so a PR with a red spelling check can still be merged; making it required (a repo setting Sean controls) would catch this before merging. About 30 old entries are no longer used and could be removed.
 - **16personalities plugin:** it scrapes the live website, which has changed, so it likely no longer works for users; its test is skipped. Fix or retire it.
 - **Formatter check:** six files aren't formatted (`analyzer.mjs`, `action/index.mjs`, `metrics/utils.mjs` and three `.github/scripts/` files). CI no longer reformats before testing (PR #43); format them, then add a `dprint check` step to lint, after deciding on Renovate's dprint update (#35).

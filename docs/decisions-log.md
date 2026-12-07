@@ -651,3 +651,13 @@ PR #15 added the label `openssf` to `renovate.json`. Its own spelling check flag
 - **Rejected findings:** counting a run that never started as failed (security pass, optional): see above.
 - **Left for later:** why pull request spelling and labeling runs don't start (on the roadmap, for the owner); #156's review says #144 to #146 fail rule 3, which the new rule changes, and it needs a follow-up anyway for three words its last commit added.
 
+## 2026-12-07 - majors-review-followup
+
+- **What it finishes:** the review of Renovate's two major updates (#149, dprint 0.66.1; #153, puppeteer 26.0.0), first written in PR #156, which stopped before it was ready. This pull request carries #156's commits and replaces it.
+- **Spelling:** the review's command lines had three words the spelling check didn't know. Two real names were added to the word list; the grep flags were written separately so the third went away.
+- **Brought up to date:** after #157 (the new rule 3), #144 to #146 meet the spelling part on the commits checked. All seven lock-file updates still need Renovate to update them and their checks to pass again, because #157 merged after their checks ran and the commits Renovate pushed next weren't spell-checked.
+- **The real cause of the runs that didn't start:** GitHub's new default blocks `pull_request_target` on public repositories until an Actions policy allows it. The reason shows only on the run's web page ("Annotations"), not through the API. Sean added a policy that allows it on 2026-12-07, and the runs start again (first seen on this pull request).
+- **Stricter wording after the audit:** a different version of #149 or #153 needs the checks repeated and a new or updated review on `master` naming it (rule 5); "every check passed" is tied to the commits checked; the owed puppeteer check is now precise: one real run with the plugins that read live sites (music with a playlist, skyline, starlists, topics, 16personalities, screenshot), each section with content and no new browser errors compared with `master`. The CI playlist cases pass but only check that the run succeeded. The review's claim that those tests used stand-ins for the browser was wrong and was removed.
+- **Checks:** QA passed (every changed fact checked on GitHub; no unknown words); the security pass and the second security review: clear; the audit's must-fix and three should-fix points were fixed in one round and re-checked.
+- **Rejected findings:** correcting the plan's line that #153 had not changed (QA): it was true when the plan was approved, and the review records #153's new commit.
+
