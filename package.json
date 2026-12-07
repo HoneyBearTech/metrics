@@ -50,7 +50,7 @@
     "minimatch": "^11.0.0",
     "open-graph-scraper": "^6.11.0",
     "prismjs": "^1.29.0",
-    "puppeteer": "^25.18.1",
+    "puppeteer": "^26.0.0",
     "purgecss": "^9.0.0",
     "rss-parser": "^3.13.0",
     "sanitize-html": "^2.18.2",
