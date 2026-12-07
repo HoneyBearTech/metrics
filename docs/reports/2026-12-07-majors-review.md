@@ -208,14 +208,14 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 - The same settings on both, one container at a time, one version after the other, from 20:34 to 20:39 UTC.
 - The plugins: `music` (a Spotify playlist), `skyline` (pointed at GitHub City), `starlists`, `topics`, `16personalities`, `screenshot` and `achievements`.
 - A read-only token made for this check.
-- Two throwaway changes were needed because the token is a fine-grained one. The app's action refuses such tokens, so that rule was skipped. The token can't read two things the achievements plugin asks for, so other values were read in their place: the Gist and Maintainer numbers in these runs aren't real. Both changes were the same on both sides and don't touch the browser.
+- Two throwaway changes were needed because the token is a fine-grained one. The app's action refuses such tokens, so that rule was skipped. The token can't read two things the achievements plugin asks for, so both were replaced in its query: the `gists` field and the most popular repository's star count (`popular.stargazers`). Those two achievement values (`Gister`, and `Maintainer`, which reads a repository's stars and isn't among the 12 entries) aren't real in these runs. Both changes were the same on both sides and don't touch the browser.
 - The recording of browser errors and the forced achievements backup were throwaway changes too. None of these changes was committed.
 
 **Results:**
 
 | Plugin | `master` (25.19.0) | Branch (26.0.0) |
 |---|---|---|
-| `music` | 12 tracks found, 4 shown with names | the same counts |
+| `music` | 12 tracks found, 4 shown with names | the same counts; the four tracks shown differ between the two sides, because the plugin picks them at random |
 | `skyline` | an animation, decoded image size 290796 bytes | an animation, decoded image size 288668 bytes |
 | `screenshot` | a 384 by 383 picture, decoded image size 27048 bytes | the identical picture (the same SHA-256) |
 | `achievements` | 12 entries | the same titles, ranks and values |
@@ -227,5 +227,5 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 
 - **Browser errors:** none showed only on the branch, and neither side had an uncaught page error. Both sides had the same console errors: refused connections to GitHub's usage statistics and to a tag manager, a script for icons that the skyline page couldn't load, and a "not found" for the personality profile. How often the first one showed varied a little from run to run.
 - **Limits:** `16personalities` couldn't be checked against a working page. The runs above used a placeholder profile address that doesn't exist. A second run of only this plugin, on both versions from 21:38 to 21:39 UTC, used the profile address in the repository's test settings. The page loaded and showed a profile's results, but it no longer has the parts the plugin reads, so the section failed the same way on both, and the branch had no browser error that `master` didn't. The job's plan lets a section that already fails or is empty on `master` pass if it looks the same on both, but this doesn't show that the plugin can read a page with 26.0.0, so it isn't counted as passed. HoneyBearTech has no star lists or topics, so another public account, `lowlighter`, was used as well for those two.
-- **Achievements backup:** it failed the same way on both. Forced, each version opened GitHub's search page four times, read none of the totals, and the section failed. Signed out, that page no longer shows a user count, which the plugin needs. Normal runs get the totals from GitHub's API and don't use the backup. So this condition of the check couldn't be met on either version. The decision on it is recorded in the job's notes.
+- **Achievements backup:** it failed the same way on both. Forced, each version opened GitHub's search page four times, read none of the totals, and the section failed. Signed out, that page no longer shows a user count, which the plugin needs. Normal runs get the totals from GitHub's API and don't read the search page. So this condition of the check couldn't be met on either version. The decision on it is recorded in the job's notes.
 - **Found on `master`, not caused by the update:** `music` shows no cover picture for the tracks of a Spotify playlist. The artwork was empty on both sides.
