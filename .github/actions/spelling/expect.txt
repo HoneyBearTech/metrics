@@ -39,8 +39,10 @@ charsets
 chmod
 chown
 chrisbottin
+cjs
 cloudinary
 cmake
+cmp
 codelines
 codemirror
 CODEOWNERS
@@ -144,6 +146,7 @@ githubs
 githubusercontent
 gitleaks
 gitted
+glibc
 globals
 Gmap
 gnupg
@@ -383,6 +386,7 @@ sysadmin
 systemctl
 systemd
 tarball
+targetcreated
 tempdir
 templating
 testapp
