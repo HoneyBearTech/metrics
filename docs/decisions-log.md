@@ -636,3 +636,18 @@ PR #15 added the label `openssf` to `renovate.json`. Its own spelling check flag
   - the plan check found six gaps (among them the Action's crash print and the JSON and insights outputs), all taken into the plan.
 - **Rejected findings:** none. Cheap suggestions taken: deleting an error's request settings when they can't be replaced, and a note that a separate web client would need the same step.
 - **Left for later:** errors with no reply crashing the error handler, and errors from other clients printed whole (both on the roadmap).
+
+## 2026-12-07 - relax-spelling-rule
+
+- **Why:** rule 3 of the merge rules needed both spelling runs to pass. The run started by the push steps aside when a pull request is already open for the branch, and Renovate opens its pull request seconds after pushing, so on every Renovate pull request that run reports success without checking anything. Read strictly, the rule could never be met. Found while checking the 11 open Renovate pull requests (#144 to #155).
+- **The new rule:** at least one spelling run checked the latest commit and passed, and no spelling run for that commit failed, was cancelled or is still running (a re-run counts by its latest attempt). A run that stepped aside, or never started, doesn't count either way. The rule gives the two commands that show this, because the pull request page leaves out runs that never started.
+- **Why a run that never started doesn't block:** the pull request's own spelling run hasn't started on any new pull request since about 2026-12-03. Counting that as a failure would block every Renovate pull request for good; under the new rule they wait until a real check passes instead.
+- **Alternatives rejected:** changing the spelling workflow so the push run always checks (a workflow change, for the owner); dropping the spelling part for Renovate pull requests (they only change `package.json` and `package-lock.json`, which the check skips, but the check also covers the rest of the repository at that commit).
+- **Checks:**
+  - two fix rounds after the reviews: the first made a failed, cancelled or running spelling run block the merge (raised by all four reviewers) and showed the run status in the list; the second covered lists of 100 runs or more and read logs only for runs that passed;
+  - QA passed: the rule's commands give the right answer on #144 and #146 (meet it) and #155 (doesn't), and every new word is in the spelling check's word lists;
+  - the security pass and the second security review: clear after the first fix round; the security scan found nothing from this change;
+  - the audit's last two points were fixed in the second round; it wasn't run a third time.
+- **Rejected findings:** counting a run that never started as failed (security pass, optional): see above.
+- **Left for later:** why pull request spelling and labeling runs don't start (on the roadmap, for the owner); #156's review says #144 to #146 fail rule 3, which the new rule changes, and it needs a follow-up anyway for three words its last commit added.
+
