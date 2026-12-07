@@ -13,7 +13,7 @@ The repo's guidelines let a major update in only when a review here names the pu
 | PR | Package | From → to | Package verdict | Can the PR be merged today? |
 |---|---|---|---|---|
 | #149 | `dprint` | 0.65.0 → **0.66.1** | Take as is | **No**: its spelling run never started (see below) |
-| #153 | `puppeteer` and `puppeteer-core` | 25.19.0 → **26.0.0** | Take after a change: one real run of the plugins that read live sites, which this review couldn't do | **No**: its spelling run never started (see below), and that run is still owed |
+| #153 | `puppeteer` and `puppeteer-core` | 25.19.0 → **26.0.0** | Take after a change: a real run of the live-site plugins on the head to be merged | **No**: its spelling run never started (see below), and that real run is still owed |
 
 Both versions are more than 3 days old. Each package's integrity hash matches the registry. Neither adds or changes an install script. npm's warning count stays at 28 with either one.
 
@@ -24,19 +24,19 @@ Both versions are more than 3 days old. Each package's integrity hash matches th
 - Both were checked again just before this review was written (2026-12-07, 17:20 UTC). Neither had changed.
 - Renovate updated both after #157 merged: #149 to `15e954583ed5e2522bd261db4e4c373b95c27036`, which still installs `dprint` 0.66.1, and #153 to `801cbb585b800854abef7da4625add2b2fbf3c21`, which still installs `puppeteer` and `puppeteer-core` 26.0.0. Both verdicts stand.
 
-**These recommendations hold only for the versions named.** If Renovate later updates #149 or #153 to another version, repeat the affected checks before merging it. `dprint` 0.66.2 came out on 2026-12-06, so Renovate may move #149 soon.
+**These recommendations hold only for the versions named.** Rule 5 of the merge rules lets a major update in only when a review on `master` names the pull request and recommends the exact version it now updates to. If #149 or #153 moves to any other version, this review no longer qualifies it: the checks have to be repeated, and a new or updated review naming that version has to be on `master` before it is merged. `dprint` 0.66.2 came out on 2026-12-06, so Renovate may move #149 soon.
 
-The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` one check is still owed, so its verdict isn't "take as is". Neither pull request can be merged yet, because one of their required checks didn't run.
+The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` the real run of the live-site plugins is still owed, so its verdict isn't "take as is". Neither pull request can be merged yet, because one of their required checks didn't run.
 
 ## The spelling check didn't start on new pull requests
 
-For **Check Spelling**, rule 3 of the repo's guidelines (as changed by #157) needs at least one run that checked the latest commit and passed, and no spelling run that failed, was cancelled or is still running. A run that stepped aside or never started doesn't count either way.
+For **Check Spelling**, rule 3 of the repo's guidelines (as changed by #157) needs at least one run that checked the latest commit and passed, and no spelling run that failed, was cancelled or is still running (for a run that was re-run, its latest attempt counts). A run that stepped aside or never started doesn't count either way.
 
 - **What happened:** on eight pull requests the pull request's spelling run never started. GitHub records it as a "startup failure" and says: "This run likely failed because of a workflow file issue." The labeling workflow failed the same way. These are the only two workflows that start on the `pull_request_target` event.
 - **It doesn't show:** the pull request page leaves these runs out, so every check looks green.
 - **When it began:** the last good run was on #146 (2026-12-01, 20:29 UTC). The first failure was on #147 (2026-12-03, 19:53 UTC).
 - **Cause:** a GitHub default, not a change in the repository's files. The error on these runs reads: "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
-- **Fixed:** Sean added a policy that allows it on 2026-12-07, and the runs start again. This was first seen on #158: labeling run 47894539311 succeeded and spelling run 47894539201 started.
+- **Fixed:** Sean added a policy that allows it on 2026-12-07, and the runs start again. This was first seen on #158: labeling run 47894539311 succeeded and spelling run 47894539201 started. That spelling run then failed on three words in this review and its plan, which #158 fixes, so it shows red.
 - **The push run doesn't make up for it:** when a pull request is open for the branch, the push run steps aside. Its log says "check-spelling should run there" and it scans nothing. Renovate opens its pull request seconds after pushing, so this usually happens. It was green on all 11 pull requests and scanned on none of them. Since #157 the rule no longer needs it to scan.
 - **So:** the changes the review looked at in these eight pull requests weren't spell-checked at all.
 - **#144, #145 and #146 are different:** their pull request's run did start, scanned 693 files and passed. On the commits checked, they meet the spelling part of rule 3.
@@ -61,7 +61,7 @@ The runs on the commits the review checked:
 
 ## Where the 11 pull requests stand
 
-All 11 are really Renovate's: one verified commit each, on a `renovate/` branch in this repository. Every check that ran shows as passed. None has an open review thread. When the review checked them, nothing had been merged into `master` since their checks ran. #157 has been merged since. Every version is at least 3 days old. Each one still needs Sean's approval, which the ruleset asks for.
+All 11 are really Renovate's: one verified commit each, on a `renovate/` branch in this repository. On the commits the review checked (2026-12-07), every check that ran showed as passed. Renovate has pushed new commits since, so whoever merges must look at every check on the head they merge. None has an open review thread. When the review checked them, nothing had been merged into `master` since their checks ran. #157 has been merged since. Every version is at least 3 days old. Each one still needs Sean's approval, which the ruleset asks for.
 
 The table is about the commits the review checked.
 
@@ -87,7 +87,7 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 2. **This review's pull request.** Once it is on `master`, #149 and #153 can qualify.
 3. **#154 first** (it is a security fix), **then #144, #145, #146, #147, #150 and #155**, one at a time. All seven still need Renovate to update them and their checks to pass again before merging: #157 was merged into `master` after the checks reviewed here ran (rule 6), and the commits pushed next weren't spell-checked.
 4. **#151 and #152:** they change workflows, so they are Sean's call.
-5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. #153 also waits for the live-site run named in its section.
+5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. #153 also waits for the real run of the live-site plugins on the head to be merged, described in its section.
 
 ## Each update
 
@@ -129,7 +129,7 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 
   The three outputs of the second format check (file list, list of unformatted files, changes as JSON) were sorted and compared between the two versions. They are the same.
 
-### #153 `puppeteer` 26.0.0: take after a change (one real run of the live-site plugins)
+### #153 `puppeteer` 26.0.0: take after a change (a real run of the live-site plugins on the head to be merged)
 
 - **Use:** the browser that draws every picture. `source/app/metrics/utils.mjs` starts it and makes the PDF, the resized picture, the screenshots and the animations. Nine more places open pages: the insights page in `source/app/metrics/index.mjs` and the plugins `achievements`, `music`, `skyline`, `starlists`, `support`, `topics`, `16personalities` and `screenshot`.
 - **Breaking changes in `puppeteer-core` 26.0.0, checked against every browser call under `source/`:**
@@ -146,10 +146,11 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
   - The resize helper returns a 480 by 120 PNG and JPEG with the right colors. Both files are byte for byte the same as with 25.19.0. The resized SVG and its hash are the same too.
   - The page calls the plugins make (opening a page, user agent, page size, waiting for an element or a condition, reading values, the screenshot recorder and the animation maker) were run against a local page. Every result is the same as with 25.19.0.
 - **Tests in the image, one file at a time:** all 23 runs ended without an error. 22 test files passed and one, the community file, was skipped whole. 477 tests passed, none failed. That includes the two PDF tests (one with the real browser), the four main parts and every plugin test file. 401 were skipped by the test files themselves (cases a template or mode does not support); the community file skipped all 16 of its cases.
-- **Not verified, and why the verdict isn't "take as is":** the plugins that read live sites (`achievements`, `music`, `skyline`, `starlists`, `support`, `topics`, `16personalities`, `screenshot`) weren't run against those sites.
-  - **Why it matters:** these plugins wait for real pages to load and read values out of them. The tests use stand-ins for the browser there, so they can't show a difference in how the new version loads a real page. If there were one, the first sign would be an empty or failed section in someone's picture.
+- **Not verified, and why the verdict isn't "take as is":** no run has shown that the plugins that read live sites (`achievements`, `music`, `skyline`, `starlists`, `support`, `topics`, `16personalities`, `screenshot`) still get content from those sites with 26.0.0.
+  - **What CI covered:** on the tested commit, run 47508638274 passed the Apple Music, Spotify and YouTube Music playlist cases, which open the playlist pages in the browser. The star lists, topics and screenshot cases open live pages too, and passed. These tests only check that the run succeeds, not that the section has tracks or other content: an empty track list passes. `skyline`, `support` and `16personalities` have no cases.
+  - **Why it matters:** these plugins wait for real pages to load and read values out of them. If the new version loaded a page differently, a section could come out empty without any error. The first sign would be an empty or failed section in someone's picture.
   - **What was done instead:** the calls they make were run on a local page, as above, with the same results as 25.19.0. That supports the calls. It doesn't replace a real run.
-  - **The change to make before taking it:** one real run with at least one of these plugins turned on, on the branch of #153, once the merge order reaches it and before it is merged (for example one action run with `plugin_topics` or `plugin_starlists`, or the CI run's "Random track from playlist" music cases, which reach live sites). Check that the section has content and the log shows no browser error. If it does, 26.0.0 can be taken with no code change.
+  - **The change to make before taking it:** a real run of the live-site plugins on the head to be merged, once the merge order reaches it. Turn on `music` (with a playlist), `skyline`, `starlists`, `topics`, `16personalities` and `screenshot`, and set `debug: yes` so the browser messages are printed. Each of these sections must have content, and the log must show no browser error that the same run on `master` doesn't. `support` is left out because it is deprecated: its site has moved. `achievements` is left out because it opens a live page only when GitHub's API can't give its totals. If the run passes, 26.0.0 can be taken with no code change.
 - **Supply chain:** the hashes of `puppeteer` 26.0.0 and `puppeteer-core` 26.0.0 match the registry. The install script is the same file as in 25.19.0, and the image skips its download. npm's warning count is 28 before and after.
 - **Commands** (from the top folder of a copy at the commit above; the image name is only an example; a second copy at `master` gives the comparison image the same way):
 
