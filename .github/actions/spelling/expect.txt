@@ -39,8 +39,10 @@ charsets
 chmod
 chown
 chrisbottin
+cjs
 cloudinary
 cmake
+cmp
 codelines
 codemirror
 CODEOWNERS

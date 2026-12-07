@@ -1,8 +1,10 @@
 # Review of two major updates, and the order for the open pull requests (2026-12-07)
 
+Updated on 2026-12-07, after #157 changed the merge rules and an Actions policy let the spelling runs start again.
+
 Sean asked: "work the open PRs". Renovate has 11 pull requests open: #144, #145, #146, #147, #149, #150, #151, #152, #153, #154 and #155. Two are major updates: #149 (`dprint`) and #153 (`puppeteer`).
 
-The repo's guidelines let a major update in only when a review here names the pull request and recommends the exact version. This is that review. It also gives the order for all 11, and reports a problem with the spelling check: none of the 11 meets the rule about checks today, and on eight of them the latest change wasn't spell-checked at all.
+The repo's guidelines let a major update in only when a review here names the pull request and recommends the exact version. This is that review. It also gives the order for all 11, and reports a problem with the spelling check: none of the 11 can be merged today, and on eight of them the change the review looked at wasn't spell-checked at all.
 
 **How each was checked:** the run tried each update in a scratch copy at the pull request's latest commit, read the release notes and checked every place the project uses the package. For `puppeteer` it also built the Docker image and ran the tests in it. Nothing in the repository was changed, and no Renovate pull request was touched.
 
@@ -20,21 +22,26 @@ Both versions are more than 3 days old. Each package's integrity hash matches th
 - #149 at commit `b5f37140cfb0dff4e4798154ded6e8e02ac20638`. Its lock file installs `dprint` 0.66.1.
 - #153 at commit `889ad87e7fc6e13c2056fbb54d8f36ba435428aa`. Its lock file installs `puppeteer` 26.0.0 and `puppeteer-core` 26.0.0.
 - Both were checked again just before this review was written (2026-12-07, 17:20 UTC). Neither had changed.
+- Renovate updated both after #157 merged: #149 to `15e954583ed5e2522bd261db4e4c373b95c27036`, which still installs `dprint` 0.66.1, and #153 to `801cbb585b800854abef7da4625add2b2fbf3c21`, which still installs `puppeteer` and `puppeteer-core` 26.0.0. Both verdicts stand.
 
 **These recommendations hold only for the versions named.** If Renovate later updates #149 or #153 to another version, repeat the affected checks before merging it. `dprint` 0.66.2 came out on 2026-12-06, so Renovate may move #149 soon.
 
 The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` one check is still owed, so its verdict isn't "take as is". Neither pull request can be merged yet, because one of their required checks didn't run.
 
-## The spelling check doesn't start on new pull requests
+## The spelling check didn't start on new pull requests
 
-The repo's guidelines need both **Check Spelling** runs to pass: the one started by the push and the one started by the pull request. A check that didn't run counts as not passed.
+For **Check Spelling**, rule 3 of the repo's guidelines (as changed by #157) needs at least one run that checked the latest commit and passed, and no spelling run that failed, was cancelled or is still running. A run that stepped aside or never started doesn't count either way.
 
-- **What happens:** on eight pull requests the pull request's spelling run never started. GitHub records it as a "startup failure" and says: "This run likely failed because of a workflow file issue." The labeling workflow fails the same way. These are the only two workflows that start on the `pull_request_target` event.
+- **What happened:** on eight pull requests the pull request's spelling run never started. GitHub records it as a "startup failure" and says: "This run likely failed because of a workflow file issue." The labeling workflow failed the same way. These are the only two workflows that start on the `pull_request_target` event.
 - **It doesn't show:** the pull request page leaves these runs out, so every check looks green.
-- **When it began:** the last good run was on #146 (2026-12-01, 20:29 UTC). The first failure was on #147 (2026-12-03, 19:53 UTC). `master` and its workflows haven't changed since 2026-11-29, so the cause is most likely outside the repository's files, such as an Actions setting.
-- **The push run doesn't make up for it:** when a pull request is open for the branch, the push run steps aside. Its log says "check-spelling should run there" and it scans nothing. Renovate opens its pull request seconds after pushing, so this happens every time. It is green on all 11 pull requests and scanned on none of them.
-- **So:** the latest changes in these eight pull requests haven't been spell-checked at all.
-- **#144, #145 and #146 are different, but don't meet the rule either:** their pull request's run did start, scanned 693 files and found nothing. Their change was spell-checked. Their push runs stepped aside like the others, though, and a push run counts only when its log shows that it scanned. So the rule about checks isn't met for these three either.
+- **When it began:** the last good run was on #146 (2026-12-01, 20:29 UTC). The first failure was on #147 (2026-12-03, 19:53 UTC).
+- **Cause:** a GitHub default, not a change in the repository's files. The error on these runs reads: "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+- **Fixed:** Sean added a policy that allows it on 2026-12-07, and the runs start again. This was first seen on #158: labeling run 47894539311 succeeded and spelling run 47894539201 started.
+- **The push run doesn't make up for it:** when a pull request is open for the branch, the push run steps aside. Its log says "check-spelling should run there" and it scans nothing. Renovate opens its pull request seconds after pushing, so this usually happens. It was green on all 11 pull requests and scanned on none of them. Since #157 the rule no longer needs it to scan.
+- **So:** the changes the review looked at in these eight pull requests weren't spell-checked at all.
+- **#144, #145 and #146 are different:** their pull request's run did start, scanned 693 files and passed. On the commits checked, they meet the spelling part of rule 3.
+
+The runs on the commits the review checked:
 
 | PR | Pull request spelling run | Result | Push spelling run | Result |
 |---|---|---|---|---|
@@ -50,19 +57,19 @@ The repo's guidelines need both **Check Spelling** runs to pass: the one started
 | #154 | 47805909622 | never started | 47805898850 | green, stepped aside |
 | #155 | 47805944465 | never started | 47805929933 | green, stepped aside |
 
-**For Sean:** the run can't read the repository's Actions settings and may not change settings or workflows. Finding the cause is yours. Until it is fixed, no new or updated pull request can meet the merge rules, because each one needs that spelling run again after every merge.
-
-There is a second thing to settle. The push run always steps aside when a pull request is open, and Renovate opens one right after it pushes. So a Renovate pull request's push run will not scan, even once the first problem is fixed. Either the rule or the workflow has to change before a Renovate pull request can meet it. That is yours too: the run may not change the workflow.
+**The commits Renovate pushed next weren't checked either:** it updated all 11 after #157 merged, between 18:42 and 18:45 UTC, before the runs started again. On each new commit the pull request's spelling run never started and the push run stepped aside. That includes #144, #145 and #146.
 
 ## Where the 11 pull requests stand
 
-All 11 are really Renovate's: one verified commit each, on a `renovate/` branch in this repository. Every check that ran shows as passed. None has an open review thread. Nothing was merged into `master` since their checks ran. Every version is at least 3 days old. Each one still needs Sean's approval, which the ruleset asks for.
+All 11 are really Renovate's: one verified commit each, on a `renovate/` branch in this repository. Every check that ran shows as passed. None has an open review thread. When the review checked them, nothing had been merged into `master` since their checks ran. #157 has been merged since. Every version is at least 3 days old. Each one still needs Sean's approval, which the ruleset asks for.
+
+The table is about the commits the review checked.
 
 | PR | Update | Kind | Merge rules |
 |---|---|---|---|
-| #144 | `@octokit/graphql` 9.0.5 → 9.0.6 | patch, lock file only | checks rule not met: the push spelling run stepped aside; the pull request's run scanned and passed |
-| #145 | `eslint` 10.15.0 → 10.16.0 | minor, lock file only | checks rule not met: the push spelling run stepped aside; the pull request's run scanned and passed |
-| #146 | `sharp` 0.35.5 → 0.35.6 | patch, lock file only | checks rule not met: the push spelling run stepped aside; the pull request's run scanned and passed |
+| #144 | `@octokit/graphql` 9.0.5 → 9.0.6 | patch, lock file only | spelling part of rule 3 met: the pull request's run scanned and passed |
+| #145 | `eslint` 10.15.0 → 10.16.0 | minor, lock file only | spelling part of rule 3 met: the pull request's run scanned and passed |
+| #146 | `sharp` 0.35.5 → 0.35.6 | patch, lock file only | spelling part of rule 3 met: the pull request's run scanned and passed |
 | #147 | `marked` 18.3.0 → 18.4.0 | minor, lock file only | checks rule not met: the pull request's spelling run never started, so nothing was scanned |
 | #150 | `globals` 17.14.0 → 17.15.0 | minor, lock file only | checks rule not met: the pull request's spelling run never started, so nothing was scanned |
 | #154 | `minimatch` 11.0.9 → 11.0.10 | security patch, lock file only | checks rule not met: the pull request's spelling run never started, so nothing was scanned |
@@ -76,9 +83,9 @@ All 11 are really Renovate's: one verified commit each, on a `renovate/` branch 
 
 Renovate's pull requests share `package-lock.json`. After every merge into `master`, the next one must be updated by Renovate and pass its checks again before it is merged.
 
-1. **First, Sean looks into why the pull request spelling runs don't start,** and settles how the push run should count. Every pull request needs its spelling runs again after the next merge anyway.
+1. **Done (2026-12-07): the pull request spelling runs start again,** and #157 settled how the push run counts.
 2. **This review's pull request.** Once it is on `master`, #149 and #153 can qualify.
-3. **#154 first** (it is a security fix), **then #144, #145, #146, #147, #150 and #155**, one at a time. None of the seven meets the checks rule today, #144, #145 and #146 included. Each waits for the spelling cause to be fixed, for Renovate to update it and for its checks to pass again, including both spelling runs.
+3. **#154 first** (it is a security fix), **then #144, #145, #146, #147, #150 and #155**, one at a time. All seven still need Renovate to update them and their checks to pass again before merging: #157 was merged into `master` after the checks reviewed here ran (rule 6), and the commits pushed next weren't spell-checked.
 4. **#151 and #152:** they change workflows, so they are Sean's call.
 5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. #153 also waits for the live-site run named in its section.
 
@@ -150,7 +157,7 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
   # Release notes and the calls the project makes
   gh api repos/puppeteer/puppeteer/releases
   grep -rn -i puppeteer source tests Dockerfile package.json
-  grep -rniE '\.click\(|\.tap\(|\.hover\(|keyboard|\.press\(|\.type\(|targets?\(|waitForTarget|\.pages\(|targetcreated|extension' source --include=*.mjs
+  grep -r -n -i -E '\.click\(|\.tap\(|\.hover\(|keyboard|\.press\(|\.type\(|targets?\(|waitForTarget|\.pages\(|targetcreated|extension' source --include=*.mjs
   # (the only three hits are the launch argument --disable-extensions, twice, and a file extension)
   # Docker image, and the versions in it
   docker build -t metrics:review .
