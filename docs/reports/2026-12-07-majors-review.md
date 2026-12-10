@@ -13,7 +13,7 @@ The repo's guidelines let a major update in only when a review here names the pu
 | PR | Package | From → to | Package verdict | Can the PR be merged today? |
 |---|---|---|---|---|
 | #149 | `dprint` | 0.65.0 → **0.66.1** | Take as is | **No**: its spelling run never started (see below) |
-| #153 | `puppeteer` and `puppeteer-core` | 25.19.0 → **26.0.0** | Take after a change: a real run of the live-site plugins on the head to be merged | **No**: its spelling run never started (see below), and that real run is still owed |
+| #153 | `puppeteer` and `puppeteer-core` | 25.19.0 → **26.0.0** | Take after a change: a real run of the live-site plugins on the head to be merged | **No**: its spelling run never started (see below). The real run was done on 2026-12-07 in pull request #159 and passed apart from the achievements backup; `16personalities` couldn't be checked against a working page (see its section) |
 
 Both versions are more than 3 days old. Each package's integrity hash matches the registry. Neither adds or changes an install script. npm's warning count stays at 28 with either one.
 
@@ -26,7 +26,7 @@ Both versions are more than 3 days old. Each package's integrity hash matches th
 
 **These recommendations hold only for the versions named.** Rule 5 of the merge rules lets a major update in only when a review on `master` names the pull request and recommends the exact version it now updates to. If #149 or #153 moves to any other version, this review no longer qualifies it: the checks have to be repeated, and a new or updated review naming that version has to be on `master` before it is merged. `dprint` 0.66.2 came out on 2026-12-06, so Renovate may move #149 soon.
 
-The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` the real run of the live-site plugins is still owed, so its verdict isn't "take as is". Neither pull request can be merged yet, because one of their required checks didn't run.
+The package verdict and the merge question are separate. Nothing wrong was found in either package. For `puppeteer` the verdict asked for a real run of the live-site plugins, so it isn't "take as is". That check was run on 2026-12-07 in pull request #159 and passed apart from the achievements backup; `16personalities` couldn't be checked against a working page (see its section). Neither pull request can be merged yet, because one of their required checks didn't run.
 
 ## The spelling check didn't start on new pull requests
 
@@ -87,7 +87,7 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
 2. **This review's pull request.** Once it is on `master`, #149 and #153 can qualify.
 3. **#154 first** (it is a security fix), **then #144, #145, #146, #147, #150 and #155**, one at a time. All seven still need Renovate to update them and their checks to pass again before merging: #157 was merged into `master` after the checks reviewed here ran (rule 6), and the commits pushed next weren't spell-checked.
 4. **#151 and #152:** they change workflows, so they are Sean's call.
-5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. #153 also waits for the real run of the live-site plugins on the head to be merged, described in its section.
+5. **#149 and #153:** as this review says, and only at the versions named above. Each also waits for Renovate's update and for its checks. The real run of the live-site plugins that #153 needed was run on 2026-12-07 in pull request #159 and passed apart from the achievements backup; `16personalities` couldn't be checked against a working page. Both are described in its section.
 
 ## Each update
 
@@ -146,7 +146,7 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
   - The resize helper returns a 480 by 120 PNG and JPEG with the right colors. Both files are byte for byte the same as with 25.19.0. The resized SVG and its hash are the same too.
   - The page calls the plugins make (opening a page, user agent, page size, waiting for an element or a condition, reading values, the screenshot recorder and the animation maker) were run against a local page. Every result is the same as with 25.19.0.
 - **Tests in the image, one file at a time:** all 23 runs ended without an error. 22 test files passed and one, the community file, was skipped whole. 477 tests passed, none failed. That includes the two PDF tests (one with the real browser), the four main parts and every plugin test file. 401 were skipped by the test files themselves (cases a template or mode does not support); the community file skipped all 16 of its cases.
-- **Not verified, and why the verdict isn't "take as is":** no run has shown that the plugins that read live sites (`achievements`, `music`, `skyline`, `starlists`, `support`, `topics`, `16personalities`, `screenshot`) still get content from those sites with 26.0.0.
+- **Not verified when this section was written, and why the verdict isn't "take as is":** no run had shown that the plugins that read live sites (`achievements`, `music`, `skyline`, `starlists`, `support`, `topics`, `16personalities`, `screenshot`) still get content from those sites with 26.0.0.
   - **What CI covered:** on the tested commit, run 47508638274 passed the Apple Music, Spotify and YouTube Music playlist cases, which open the playlist pages in the browser. The star lists, topics and screenshot cases open live pages too, and passed. These tests only check that the run succeeds, not that the section has tracks or other content: an empty track list passes. `skyline`, `support` and `16personalities` have no cases.
   - **Why it matters:** these plugins wait for real pages to load and read values out of them. If the new version loaded a page differently, a section could come out empty without any error. The first sign would be an empty or failed section in someone's picture.
   - **What was done instead:** the calls they make were run on a local page, as above, with the same results as 25.19.0. That supports the calls. It doesn't replace a real run.
@@ -199,3 +199,33 @@ Renovate's pull requests share `package-lock.json`. After every merge into `mast
     fs.writeFileSync(`/out/check.${convert}`, (await svg.resize(picture, {paddings: "0", convert})).resized)
   await svg.resize.browser.close()
   ```
+
+#### Live-site check (2026-12-07)
+
+**What ran:**
+
+- The app's container image, built from `master` (`puppeteer` 25.19.0) and from the branch of pull request #159 (26.0.0, commit `6e0e4c2e4b30743af9ed3cc9d7c0efce43c009de`). Both had the same Chrome and Node.
+- The same settings on both, one container at a time, one version after the other, from 20:34 to 20:39 UTC.
+- The plugins: `music` (a Spotify playlist), `skyline` (pointed at GitHub City), `starlists`, `topics`, `16personalities`, `screenshot` and `achievements`.
+- A read-only token made for this check.
+- Two throwaway changes were needed because the token is a fine-grained one. The app's action refuses such tokens, so that rule was skipped. The token can't read two things the achievements plugin asks for, so both were replaced in its query: the `gists` field and the most popular repository's star count (`popular.stargazers`). Those two achievement values (`Gister`, and `Maintainer`, which reads a repository's stars and isn't among the 12 entries) aren't real in these runs. Both changes were the same on both sides and don't touch the browser.
+- The recording of browser errors and the forced achievements backup were throwaway changes too. None of these changes was committed.
+
+**Results:**
+
+| Plugin | `master` (25.19.0) | Branch (26.0.0) |
+|---|---|---|
+| `music` | 12 tracks found, 4 shown with names | the same counts; the four tracks shown differ between the two sides, because the plugin picks them at random |
+| `skyline` | an animation, decoded image size 290796 bytes | an animation, decoded image size 288668 bytes |
+| `screenshot` | a 384 by 383 picture, decoded image size 27048 bytes | the identical picture (the same SHA-256) |
+| `achievements` | 12 entries | the same titles, ranks and values |
+| `starlists`, HoneyBearTech | no star lists | no star lists |
+| `starlists`, `lowlighter` | 7 lists found, 2 shown with 2 repositories each | the same names and counts |
+| `topics`, HoneyBearTech | no topics | no topics |
+| `topics`, `lowlighter` | 13 topics | the same 13 topics |
+| `16personalities` (not checked against a working page) | "Unexpected error" with both addresses tried | the same error |
+
+- **Browser errors:** none showed only on the branch, and neither side had an uncaught page error. Both sides had the same console errors: refused connections to GitHub's usage statistics and to a tag manager, a script for icons that the skyline page couldn't load, and a "not found" for the personality profile. How often the first one showed varied a little from run to run.
+- **Limits:** `16personalities` couldn't be checked against a working page. The runs above used a placeholder profile address that doesn't exist. A second run of only this plugin, on both versions from 21:38 to 21:39 UTC, used the profile address in the repository's test settings. The page loaded and showed a profile's results, but it no longer has the parts the plugin reads, so the section failed the same way on both, and the branch had no browser error that `master` didn't. The job's plan lets a section that already fails or is empty on `master` pass if it looks the same on both, but this doesn't show that the plugin can read a page with 26.0.0, so it isn't counted as passed. HoneyBearTech has no star lists or topics, so another public account, `lowlighter`, was used as well for those two.
+- **Achievements backup:** it failed the same way on both. Forced, each version opened GitHub's search page four times, read none of the totals, and the section failed. Signed out, that page no longer shows a user count, which the plugin needs. Normal runs get the totals from GitHub's API and don't read the search page. So this condition of the check couldn't be met on either version. On 2026-12-10 Sean decided to take 26.0.0 anyway, because both this backup and `16personalities` already fail on `master`; fixing each is on the roadmap.
+- **Found on `master`, not caused by the update:** `music` shows no cover picture for the tracks of a Spotify playlist. The artwork was empty on both sides.
