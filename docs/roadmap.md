@@ -53,6 +53,8 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 
 - Spelling check passing: flagged words added to its dictionary (PR #11, `renovatebot` from Renovate's setup in PR #27, and `openssf` from its label config in PR #30; `dayjs`, `automerge` and `minimumreleaseage` from the Renovate jobs in PR #41)
 
+- Renovate's 11 open updates in one pull request: seven small ones (#144 to #147, #150, #154 the security fix, #155), dprint 0.66.1 (#149), check-spelling 0.0.27 (#151), setup-node 7.2.0 (#152) and puppeteer 26.0.0 (#153) after a live-site check (`docs/reports/2026-12-07-majors-review.md`); Renovate closes its own pull requests after the merge (PR #159)
+
 - Pull request runs start again (2026-12-07): from about 2026-12-03 the spelling and labeling runs started for a pull request ended in "startup failure", because GitHub began blocking `pull_request_target` on public repositories by default. Sean added an Actions policy that allows it; PR #157 also changed rule 3 of the merge rules so one real spelling check is enough.
 
 ## In progress
@@ -60,8 +62,6 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - **Merging the safe Renovate PRs one at a time** under the merge rule in the repo's guidelines (PR #40): #21 merged; then #23, #18, #17, #16, #19, #31, #32, then #24 and #29. #28 (a workflow update) stays for Sean.
 
 - **Renovate's first 15 update PRs** (review: `docs/reports/2026-11-20-renovate-review.md`): 11 to merge one at a time (7 now, 4 once their build and test pass), 2 needing a fix first (fixed in PR #36), 2 to close.
-
-- **Renovate's 11 open PRs** (review: `docs/reports/2026-12-07-majors-review.md`, PR #158): merge one at a time once Renovate has updated each and all its checks pass, #154 (security) first. dprint 0.66.1 (#149) as is; puppeteer 26.0.0 (#153) after one real run of the plugins that read live sites. #151 and #152 are workflow updates for Sean.
 
 ## Next
 
@@ -72,7 +72,10 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - **npm warnings in the build log:** deprecated packages, the security audit count and install scripts awaiting approval. Dependency upkeep, through Renovate and its reviews.
 - **Notable counting bug:** issues and pull requests in the same repository count as one (`source/plugins/notable/index.mjs:50` and `:65`). No test covers those modes.
 - **Spelling dictionary upkeep:** new words added later make the spelling check fail until they're added to `.github/actions/spelling/expect.txt`. Spelling isn't a required check, so a PR with a red spelling check can still be merged; making it required (a repo setting Sean controls) would catch this before merging. About 30 old entries are no longer used and could be removed.
-- **16personalities plugin:** it scrapes the live website, which has changed, so it likely no longer works for users; its test is skipped. Fix or retire it.
+- **16personalities plugin:** it scrapes the live website, which has changed: the live-site check of PR #159 showed the profile page no longer has the parts the plugin reads, so the section fails for users; its test is skipped. Fix or retire it.
+- **Achievements backup:** when the API totals are missing, the plugin reads GitHub's search page, but signed out that page no longer shows a user count, so the backup fails (found in the live-site check of PR #159). Find another source or drop the backup.
+- **Spotify playlist artwork:** the `music` plugin shows no cover picture for the tracks of a Spotify playlist (found on `master` in the live-site check of PR #159).
+- **After PR #159:** check that the first spelling run on `master` with check-spelling 0.0.27 passes, and that Renovate has closed #144 to #155.
 - **Formatter check:** six files aren't formatted (`analyzer.mjs`, `action/index.mjs`, `metrics/utils.mjs` and three `.github/scripts/` files). CI no longer reformats before testing (PR #43); format them, then add a `dprint check` step to lint, after deciding on Renovate's dprint update (#35).
 - **After merging #6:** check that a real Apple Music or Spotify playlist no longer shows the "Explicit" label in titles. The label is only removed when it's clearly separate from the title (see the decisions log).
 - **Private-repository check after PR #36:** the next real metrics run should still show languages from private repositories (simple-git 4 accepts the token clone address in local checks, but no real private clone was tried).
