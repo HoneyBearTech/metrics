@@ -75,6 +75,7 @@ dflag
 diffs
 diffstat
 dirname
+doctype
 domcontentloaded
 dotfiles
 DOUBLEDOWN
