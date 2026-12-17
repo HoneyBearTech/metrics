@@ -26,6 +26,8 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - Plugins repaired after GitHub API changes: activity, habits, recently used languages, code, achievements and projects (PR #5).
 - Small fixes to the lines, music, wakatime, steam and notable plugins (PR #6).
 - Recent activity uses trimmed pull-request events, and recently used languages match usernames with capital letters (PR #8).
+- A picture which can't be read (for example a web page sent in its place) shows the blank placeholder instead of failing the whole render, SVG pictures included.
+- The tests and the web page's preview no longer use an outside picture site, which began answering with a "Bot check" page: the mocked data's pictures come from a file in the repository.
 
 ### Removed
 
