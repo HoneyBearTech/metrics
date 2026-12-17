@@ -1,3 +1,6 @@
+//Imports
+import picture from "../../../picture.mjs"
+
 /**Mocked data */
 export default function({faker, url, options, login = faker.internet.userName()}) {
   //Spotify api
@@ -24,17 +27,17 @@ export default function({faker, url, options, login = faker.internet.userName()}
                   images: [
                     {
                       height: 640,
-                      url: faker.image.urlLoremFlickr({category: "abstract"}),
+                      url: picture,
                       width: 640,
                     },
                     {
                       height: 300,
-                      url: faker.image.urlLoremFlickr({category: "abstract"}),
+                      url: picture,
                       width: 300,
                     },
                     {
                       height: 64,
-                      url: faker.image.urlLoremFlickr({category: "abstract"}),
+                      url: picture,
                       width: 64,
                     },
                   ],
@@ -81,17 +84,17 @@ export default function({faker, url, options, login = faker.internet.userName()}
                 images: [
                   {
                     height: 640,
-                    url: faker.image.urlLoremFlickr({category: "abstract"}),
+                    url: picture,
                     width: 640,
                   },
                   {
                     height: 300,
-                    url: faker.image.urlLoremFlickr({category: "abstract"}),
+                    url: picture,
                     width: 300,
                   },
                   {
                     height: 64,
-                    url: faker.image.urlLoremFlickr({category: "abstract"}),
+                    url: picture,
                     width: 64,
                   },
                 ],
@@ -126,17 +129,17 @@ export default function({faker, url, options, login = faker.internet.userName()}
               images: [
                 {
                   height: 640,
-                  url: faker.image.urlLoremFlickr({category: "abstract"}),
+                  url: picture,
                   width: 640,
                 },
                 {
                   height: 300,
-                  url: faker.image.urlLoremFlickr({category: "abstract"}),
+                  url: picture,
                   width: 300,
                 },
                 {
                   height: 64,
-                  url: faker.image.urlLoremFlickr({category: "abstract"}),
+                  url: picture,
                   width: 64,
                 },
               ],

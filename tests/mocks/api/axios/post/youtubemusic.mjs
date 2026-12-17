@@ -1,3 +1,6 @@
+//Imports
+import picture from "../../../picture.mjs"
+
 /**Mocked data */
 export default function({faker, url, options, login = faker.internet.userName()}) {
   if (/^https:..music.youtube.com.youtubei.v1.*$/.test(url)) {
@@ -6,7 +9,7 @@ export default function({faker, url, options, login = faker.internet.userName()}
       console.debug(`metrics/compute/mocks > mocking yt music api result > ${url}`)
       const artist = faker.lorem.word()
       const track = faker.lorem.words(5)
-      const artwork = faker.image.url()
+      const artwork = picture
       return ({
         contents: {
           singleColumnBrowseResultsRenderer: {

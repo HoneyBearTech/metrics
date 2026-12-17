@@ -1,3 +1,6 @@
+//Imports
+import picture from "../../../picture.mjs"
+
 /**Mocked data */
 export default function({faker, query, login = faker.internet.userName()}) {
   console.debug("metrics/compute/mocks > mocking graphql api result > base/user")
@@ -7,7 +10,7 @@ export default function({faker, query, login = faker.internet.userName()}) {
       name: faker.person.fullName(),
       login,
       createdAt: `${faker.date.past({years: 10})}`,
-      avatarUrl: faker.image.urlLoremFlickr({category: "people"}),
+      avatarUrl: picture,
       websiteUrl: faker.internet.url(),
       twitterUsername: login,
     },
