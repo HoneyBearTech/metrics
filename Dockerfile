@@ -1,5 +1,5 @@
 # Base image
-FROM node:26-trixie-slim
+FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 
 # Environment variables
 ENV PUPPETEER_SKIP_DOWNLOAD=true
@@ -7,6 +7,9 @@ ENV PUPPETEER_BROWSER_PATH=/usr/bin/google-chrome-stable
 
 # Build arguments (only used while building, not kept in the image)
 ARG DEBIAN_FRONTEND=noninteractive
+# Deno release and the checksum of its zip file (Renovate updates both together, see renovate.json)
+ARG DENO_VERSION=v2.9.9
+ARG DENO_CHECKSUM=96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909
 
 # Copy repository
 COPY . /metrics
@@ -21,9 +24,13 @@ RUN chmod +x /metrics/source/app/action/index.mjs \
   && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
   && apt-get update \
   && apt-get install -y --no-install-recommends google-chrome-stable fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-noto-core fonts-freefont-ttf libxss1 libx11-xcb1 libxtst6 lsb-release \
-  # Install deno for miscellaneous scripts
+  # Install deno for miscellaneous scripts (release and checksum set above)
   && apt-get install -y --no-install-recommends curl unzip \
-  && curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh -s -- -y \
+  && curl -fsSL -o /tmp/deno.zip "https://github.com/denoland/deno/releases/download/${DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip" \
+  && echo "${DENO_CHECKSUM}  /tmp/deno.zip" | sha256sum -c - \
+  && unzip -q /tmp/deno.zip deno -d /usr/local/bin \
+  && chmod +x /usr/local/bin/deno \
+  && rm /tmp/deno.zip \
   # Build tools for native node modules (ruby/licensed dropped: rugged no longer builds, only used by optional licenses plugin)
   && apt-get install -y --no-install-recommends git g++ make \
   # Install python for node-gyp

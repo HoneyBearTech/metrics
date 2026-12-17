@@ -11,6 +11,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - Project documents: governance, support, this changelog, a security policy with private reporting, contributing and conduct guidance, the `docs/` pages, issue forms and a sign-off checkbox in the pull request template.
 - A Renovate configuration (`renovate.json`) and the repository's guidelines, with the rule for when a Renovate pull request may be merged (PR #40).
 - `steam` and `notable` plugin options (PR #6).
+- A **Dependency review** check: a pull request that adds a package version with a known vulnerability of moderate severity or higher fails (PR #171).
 
 ### Changed
 
@@ -19,6 +20,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - CI: lint installs without install scripts, code scanning runs alongside lint, the formatter step that changed files before testing is gone, and every job has a time limit (PR #43).
 - The fork's workflows: current actions pinned to exact commits, upstream-only jobs removed, one CI workflow (PR #10).
 - The spelling check passes, with its dictionary kept up to date (PR #11 and later).
+- The Docker image pins its base image to a digest and installs Deno 2.9.9 from its release file, checked against a checksum, instead of running Deno's install script; Renovate proposes updates to both (PR #171).
 
 ### Fixed
 

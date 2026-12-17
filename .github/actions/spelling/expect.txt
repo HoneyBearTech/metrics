@@ -58,12 +58,14 @@ CVE
 cwd
 dajneem
 datapoints
+datasource
 dayjs
 dco
 dded
 dearmor
 debconf
-DEBIAN
+debian
+denoland
 dependabot
 deployer
 deps

@@ -139,7 +139,7 @@ Open an [issue](https://github.com/HoneyBearTech/metrics/issues/new/choose) with
 
 ## ✅ Before a pull request is merged
 
-- These checks pass: **Lint code**, **Build and test**, **Analyze code**, **CodeQL** and **Check Spelling**. If the spelling check flags a real word, add it, in lower case, to `.github/actions/spelling/expect.txt` (kept sorted); an all-capitals word needs its own entry.
+- These checks pass: **Lint code**, **Build and test**, **Analyze code**, **CodeQL**, **Dependency review** and **Check Spelling**. **Dependency review** fails a pull request that adds a package version with a known vulnerability of moderate severity or higher. If the spelling check flags a real word, add it, in lower case, to `.github/actions/spelling/expect.txt` (kept sorted); an all-capitals word needs its own entry.
 - Every commit is signed off (see above).
 - The maintainer has reviewed it. Dependency updates from Renovate follow the rule in [GOVERNANCE.md](GOVERNANCE.md).
 
