@@ -7,8 +7,9 @@ Dependencies are npm packages, listed in `package.json`, with exact resolved ver
 ## Tracking updates
 
 - **Renovate** ([`renovate.json`](../renovate.json)) proposes updates. An ordinary update waits 3 days after its release. Vulnerability fixes skip the wait and carry the `security` and `openssf` labels. Major updates for faker, Vue and vue-prism-component are switched off until their migrations are done.
+- **The Docker pins.** The [`Dockerfile`](../Dockerfile) pins the Node base image to a digest and Deno to a release, with the checksum of its download. Renovate proposes updates to both (the Deno version and checksum together), and the maintainer merges changes to the `Dockerfile`.
 - **Dependabot alerts** are meant to be on, to report known vulnerabilities in the lock file. Dependabot security updates are off, because Renovate makes those pull requests.
-- Each update is a pull request that runs the full checks (**Lint code**, **Build and test**, **Analyze code**, **CodeQL**, **Check Spelling**) before anything merges.
+- Each update is a pull request that runs the full checks (**Lint code**, **Build and test**, **Analyze code**, **CodeQL**, **Dependency review**, **Check Spelling**) before anything merges. **Dependency review** fails a pull request that adds a package version with a known vulnerability of moderate severity or higher.
 
 ## Renovate merge rule
 
@@ -34,5 +35,5 @@ If an override is needed again, list it here with the reason and the condition f
 
 ## Known gaps
 
-- The Docker base image (`node:24-trixie-slim`) and the Deno install script are not pinned to a digest or a release.
+- Google Chrome and the Debian packages in the Docker image install at their newest versions, so two builds of the same commit can differ.
 - After the puppeteer 25 upgrade (2026-11-22), `npm audit` reports 12 findings (none critical: 3 high, 8 moderate, 1 low), down from 43 before the lock file refresh. The 3 high ones are in `@faker-js/faker` (needs a major upgrade), `decode-uri-component` and `query-string` (used by the maps plugin; see the roadmap). The plan is in `docs/reports/2026-11-21-security-findings-plan.md`.

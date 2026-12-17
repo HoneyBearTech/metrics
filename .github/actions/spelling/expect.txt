@@ -63,7 +63,8 @@ dco
 dded
 dearmor
 debconf
-DEBIAN
+debian
+denoland
 dependabot
 deployer
 deps
