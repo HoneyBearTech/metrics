@@ -58,6 +58,7 @@ CVE
 cwd
 dajneem
 datapoints
+datasource
 dayjs
 dco
 dded

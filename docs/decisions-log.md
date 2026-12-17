@@ -683,3 +683,18 @@ PR #15 added the label `openssf` to `renovate.json`. Its own spelling check flag
 - **Not changed:** an error reply (such as 404) that does contain a real picture is still used, as before. The plan review suggested refusing those; it isn't needed for this fix, and it could remove pictures that show today.
 - **Accepted, the debug log:** errors for SVG addresses now reach the debug line instead of being thrown. The line could show a password or token only if the address is malformed or has login details in it, and ends in `.svg`. Other picture addresses already had that exposure.
 - **Checks:** the plan review's points went into the plan. QA passed: 78 comparisons with the old code gave the same result for every real picture, and the full test run, with the old site blocked, had one failure that isn't from this change (see the roadmap). The security pass and the audit had no findings to fix. The first auditor didn't start, so a second independent reviewer did the audit.
+
+## 2026-12-17 - pin-build-dep-review
+
+- **What:** the Docker image's Node base image is pinned to a digest and Deno is installed from a named release with a verified checksum (#64), and a **Dependency review** check runs on every pull request (#65).
+- **The digest covers every processor type** (the index digest), not just 64-bit Intel and AMD. That is also the one Renovate updates.
+- **Deno from its release file, not its install script:** the script was run straight from the internet, unchecked. The file is for 64-bit Intel and AMD Linux only, like the Chrome package the image already installs.
+- **Version and checksum move together:** one Renovate rule reads both lines in the `Dockerfile`, using Renovate's source for files attached to GitHub releases. A trial run from 2.9.8 proposed 2.9.9 with the right checksum. The two `ARG` lines must stay next to each other for the rule to match.
+- **Dependency review, what fails it:** a known vulnerability of moderate severity or higher, in packages for running the app and for development. The action counts only the first kind unless told otherwise. None of the last 25 merged pull requests would have failed.
+- **Licenses aren't checked.** #65 asks for a dependency review; a license rule would need its own decision on which licenses to allow, and could block Renovate's pull requests.
+- **Who added the workflow:** the job lead, as the approved plan allowed. The job lead also edited the checks list in the repository's guidelines, with Sean's go-ahead, because a permission check had refused the Engineer's edit.
+- **Plan review:** it found that an ordinary release source wouldn't update the checksum, that the check would pass on this pull request without proving much, and several documents the plan had missed. All of it went into the plan.
+- **The pull request number:** the plan was first opened as #170 under Sean's account. Sean asked for the automation account, so it was closed and reopened as #171 from the same branch.
+- **Checks:** QA built the image and found the Node and Deno versions right; a wrong checksum and a missing release both stop the build. Two security reviews and the audit had no findings against the code. The usual auditor wasn't available, so a second independent reviewer did the audit.
+- **Spelling dictionary:** the all-capitals `DEBIAN` entry became `debian`, since the documents now use the word. The spelling check accepts `DEBIAN_FRONTEND` with it, so the 2026-11 habit of adding a separate all-capitals entry isn't needed for this word.
+- **Not done here:** Chrome and the Debian packages still install at their newest versions, and **Dependency review** isn't a required check on `master` yet (both on the roadmap).
