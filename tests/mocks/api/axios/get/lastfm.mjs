@@ -1,3 +1,6 @@
+//Imports
+import picture from "../../../picture.mjs"
+
 /**Mocked data */
 export default function({faker, url, options, login = faker.internet.userName()}) {
   //Last.fm api
@@ -33,19 +36,19 @@ export default function({faker, url, options, login = faker.internet.userName()}
                 image: [
                   {
                     size: "small",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "medium",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "large",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "extralarge",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                 ],
                 streamable: "0",
@@ -86,19 +89,19 @@ export default function({faker, url, options, login = faker.internet.userName()}
                 image: [
                   {
                     size: "small",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "medium",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "large",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "extralarge",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                 ],
                 url: faker.internet.url(),
@@ -130,19 +133,19 @@ export default function({faker, url, options, login = faker.internet.userName()}
                 image: [
                   {
                     size: "small",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "medium",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "large",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                   {
                     size: "extralarge",
-                    "#text": faker.image.urlLoremFlickr({category: "abstract"}),
+                    "#text": picture,
                   },
                 ],
                 streamable: "0",

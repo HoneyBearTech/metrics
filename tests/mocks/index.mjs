@@ -6,6 +6,7 @@ import fs from "fs/promises"
 import paths from "path"
 import rss from "rss-parser"
 import urls from "url"
+import picture from "./picture.mjs"
 
 //Mocked state
 let mocked = false
@@ -35,6 +36,21 @@ export default async function({graphql, rest}) {
     return mocks
   }
   const mocks = await mock({directory: paths.join(__mocks, "api"), mocks: {}})
+
+  //Pictures mocking
+  {
+    console.debug("metrics/compute/mocks > mocking pictures")
+    const unmocked = globalThis.fetch
+
+    //Mocked fetch: only the address of the mocked pictures is answered here
+    globalThis.fetch = new Proxy(unmocked, {
+      apply(target, that, args) {
+        if (args[0] === picture)
+          return fs.readFile(paths.join(__mocks, "picture.png")).then(content => new Response(content, {headers: {"content-type": "image/png"}}))
+        return Reflect.apply(target, that, args)
+      },
+    })
+  }
 
   //GraphQL API mocking
   {

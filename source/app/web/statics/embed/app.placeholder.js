@@ -137,7 +137,7 @@
             tweets: {
               username: options["tweets.user"] || "(attached Twitter account)",
               profile: {
-                profile_image_url: faker.image.urlLoremFlickr({category: "people"}),
+                profile_image_url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOcOnfpfwAGfgLYttYINwAAAABJRU5ErkJggg==",
                 name: "",
                 verified: false,
                 id: faker.number.int(1000000).toString(),
