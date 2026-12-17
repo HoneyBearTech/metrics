@@ -721,6 +721,9 @@ export const filters = {
   },
 }
 
+//Content whose first element is <svg>, after any XML declaration, comments and doctype
+const svg_document = /^\s*(?:(?:<\?(?:[^?]|\?(?!>))*\?>|<!--(?:[^-]|-(?!->))*-->|<!DOCTYPE[^>[]*(?:\[[^\]]*\]\s*)?>)\s*)*<(?:[\w-]+:)?svg[\s/>]/i
+
 /**Image to base64 */
 export async function imgb64(image, {width, height, fallback = true} = {}) {
   //Ignore already encoded-base 64
@@ -729,12 +732,17 @@ export async function imgb64(image, {width, height, fallback = true} = {}) {
   //Undefined image
   if (!image)
     return fallback ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOcOnfpfwAGfgLYttYINwAAAABJRU5ErkJggg==" : null
-  //SVG image
-  if ((typeof image === "string") && (image.endsWith(".svg")))
-    return `data:image/svg+xml;base64,${Buffer.from(await fetch(image).then(response => response.arrayBuffer())).toString("base64")}`
-  //Load image
-  let ext = "png"
+  //Load image (anything which can't be downloaded or read as a picture is replaced by the fallback)
   try {
+    //SVG image
+    if ((typeof image === "string") && (image.endsWith(".svg"))) {
+      const buffer = Buffer.from(await fetch(image).then(response => response.arrayBuffer()))
+      const encoding = {"255": "utf-16le", "254": "utf-16be"}[buffer[0]] ?? "utf-8"
+      if (!svg_document.test(new TextDecoder(encoding).decode(buffer)))
+        throw new Error("Not an SVG image")
+      return `data:image/svg+xml;base64,${buffer.toString("base64")}`
+    }
+    let ext = "png"
     if (image.startsWith("http://") || image.startsWith("https://")) {
       const buffer = Buffer.from(await fetch(image).then(response => response.arrayBuffer()))
       ext = (await fileTypeFromBuffer(buffer))?.ext ?? ext
@@ -743,15 +751,15 @@ export async function imgb64(image, {width, height, fallback = true} = {}) {
     else {
       image = sharp(image)
     }
+    //Resize image
+    if ((width) && (height))
+      image = image.resize({width: width > 0 ? width : null, height: height > 0 ? height : null})
+    return `data:image/${ext};base64,${(await image.toBuffer()).toString("base64")}`
   }
   catch (error) {
     console.debug(`metrics/imgb64 > error > ${error}${fallback ? " (using fallback image instead)" : ""}`)
     return imgb64(null, {fallback})
   }
-  //Resize image
-  if ((width) && (height))
-    image = image.resize({width: width > 0 ? width : null, height: height > 0 ? height : null})
-  return `data:image/${ext};base64,${(await image.toBuffer()).toString("base64")}`
 }
 
 /**SVG utils */
