@@ -275,6 +275,7 @@ noninteractive
 norest
 noto
 notoken
+npmjs
 octicon
 octo
 octocat
@@ -299,6 +300,7 @@ pdated
 pem
 pened
 PGP
+pid
 pipefail
 playcount
 playlists
