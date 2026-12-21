@@ -19,6 +19,6 @@
     ".github/scripts/quickstart/**/*"
   ],
   "plugins": [
-    "https://plugins.dprint.dev/typescript-0.83.0.wasm"
+    "https://plugins.dprint.dev/typescript-0.83.0.wasm@d9792e7b1d5dc9449ae821d7c6fbf94c7a4969505541003169d908ad91d06ded"
   ]
 }
