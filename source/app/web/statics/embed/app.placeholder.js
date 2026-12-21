@@ -374,7 +374,7 @@
                   score: faker.number.int(100) / 100,
                 },
               },
-              comments: options["reactions.limit"],
+              comments: count(options["reactions.limit"]),
               details: options["reactions.details"].split(",").map(x => x.trim()),
               days: options["reactions.days"],
             },
@@ -403,7 +403,7 @@
                 .filter(({rank}) => options["achievements.secrets"] ? true : rank !== "$")
                 .filter(({rank}) => ({S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[rank] >= {S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[options["achievements.threshold"]]))
                 .sort((a, b) => ({S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[b.rank] + b.progress * 0.99) - ({S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[a.rank] + a.progress * 0.99))
-                .slice(0, options["achievements.limit"] || Infinity),
+                .slice(0, count(options["achievements.limit"], Infinity)),
             },
           })
           : null),
@@ -520,8 +520,8 @@
                 files: faker.number.int(1000),
                 days: Number(options["languages.recent.days"]),
               },
-              favorites: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
-              recent: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
+              favorites: distribution(count(options["languages.limit"], 8)).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
+              recent: distribution(count(options["languages.limit"], 8)).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
               get verified() {
                 return options["languages.indepth"] ? {signature: faker.number.int(this.commits)} : null
               },
@@ -790,7 +790,7 @@
               started: faker.number.int(1000),
               comments: faker.number.int(1000),
               answers: faker.number.int(1000),
-              display: {categories: options["discussions.categories"] ? {limit: options["discussions.categories.limit"] || Infinity} : null},
+              display: {categories: options["discussions.categories"] ? {limit: count(options["discussions.categories.limit"], Infinity)} : null},
             },
           })
           : null),
