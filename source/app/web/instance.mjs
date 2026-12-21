@@ -161,6 +161,8 @@ export default async function({sandbox = false} = {}) {
   const actions = {flush: new Map()}
   const requests = {rest: {limit: 0, used: 0, remaining: 0, reset: NaN}, graphql: {limit: 0, used: 0, remaining: 0, reset: NaN}, search: {limit: 0, used: 0, remaining: 0, reset: NaN}}
   let _requests_refresh = false
+  //Timers, cleared when the server is stopped
+  const timers = []
   if (!conf.settings.notoken) {
     const refresh = async () => {
       try {
@@ -172,12 +174,12 @@ export default async function({sandbox = false} = {}) {
       }
     }
     await refresh()
-    setInterval(refresh, 15 * 60 * 1000)
-    setInterval(() => {
+    timers.push(setInterval(refresh, 15 * 60 * 1000))
+    timers.push(setInterval(() => {
       if (_requests_refresh)
         refresh()
       _requests_refresh = false
-    }, 15 * 1000)
+    }, 15 * 1000))
   }
   //Web
   app.get("/", limiter, (req, res) => sendFile(res, `${conf.paths.statics}/index.html`))
@@ -605,7 +607,7 @@ export default async function({sandbox = false} = {}) {
   }
 
   //Listen
-  app.listen(port, error => {
+  const server = app.listen(port, error => {
     //Express 5 gives the error to the callback (e.g. port already in use) and does not stop the server by itself
     if (error)
       throw error
@@ -640,4 +642,20 @@ export default async function({sandbox = false} = {}) {
       "Server ready !",
     ].join("\n"))
   })
+
+  /**Stop the server: clear its timers, stop accepting connections and end the open ones (requests still running get a few seconds to finish) */
+  async function close({grace = 5000} = {}) {
+    for (const timer of timers)
+      clearInterval(timer)
+    const closed = new Promise((solve, reject) => server.close(error => error ? reject(error) : solve()))
+    server.closeIdleConnections()
+    const timeout = setTimeout(() => server.closeAllConnections(), grace)
+    try {
+      await closed
+    }
+    finally {
+      clearTimeout(timeout)
+    }
+  }
+  return {server, close}
 }

@@ -36,4 +36,5 @@ If an override is needed again, list it here with the reason and the condition f
 ## Known gaps
 
 - Google Chrome and the Debian packages in the Docker image install at their newest versions, so two builds of the same commit can differ.
+- c8 (used only by the tests) brings test-exclude 8.0.0, which needs minimatch ^10.2.2. The lock file resolves it to minimatch 10.2.6, which has two moderate advisories (GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249) and no fixed 10.x release. It only matches the fixed patterns in `.c8rc.json` and never runs in the action or the web server, and the same version was already in the lock file through other packages. There is no override, as that would force a major version outside test-exclude's range: revisit when test-exclude allows a fixed minimatch.
 - After the puppeteer 25 upgrade (2026-11-22), `npm audit` reports 12 findings (none critical: 3 high, 8 moderate, 1 low), down from 43 before the lock file refresh. The 3 high ones are in `@faker-js/faker` (needs a major upgrade), `decode-uri-component` and `query-string` (used by the maps plugin; see the roadmap). The plan is in `docs/reports/2026-11-21-security-findings-plan.md`.
