@@ -69,9 +69,8 @@ describe("Text in Markdown", () => {
     expect(result.zero.html).toBe("<p>a \ufffd b</p>\n")
     expect(result.apos.html).toContain("&amp;APOS; x")
     expect(result.amp.html).toBe("<p>&amp; x</p>\n")
-    for (const name of Object.keys(result)) {
+    for (const name of Object.keys(result))
       expect(result[name].problems).toEqual([])
-    }
   })
 })
 

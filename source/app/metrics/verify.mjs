@@ -1,4 +1,5 @@
-/**Check a rendered SVG with the XML checker (libxmljs2), which is optional.
+/**
+ * Check a rendered SVG with the XML checker (libxmljs2), which is optional.
  * When the checker is installed, a malformed picture throws. When it is missing, the check is skipped with a note.
  * It lives in its own small file so tests can call it without rendering a whole picture.
  */

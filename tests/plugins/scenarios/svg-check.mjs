@@ -1,7 +1,7 @@
 //Imports
-import {JSDOM} from "jsdom"
+import { JSDOM } from "jsdom"
+import { markdown } from "../../../source/app/metrics/utils.mjs"
 import verify from "../../../source/app/metrics/verify.mjs"
-import {markdown} from "../../../source/app/metrics/utils.mjs"
 
 //The XML checker is optional, null when it cannot be loaded here
 async function checker() {

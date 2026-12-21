@@ -1,11 +1,11 @@
 //Imports
-import {graphql as octokit} from "@octokit/graphql"
-import {Octokit} from "@octokit/rest"
+import { graphql as octokit } from "@octokit/graphql"
+import { Octokit } from "@octokit/rest"
 import axios from "axios"
 import rss from "rss-parser"
 import metrics from "../../../source/app/metrics/index.mjs"
 import setup from "../../../source/app/metrics/setup.mjs"
-import {markdownSource} from "../../../source/app/metrics/utils.mjs"
+import { markdownSource } from "../../../source/app/metrics/utils.mjs"
 import mocks from "../../mocks/index.mjs"
 
 //Marker set by the injected text if it is ever run as template code (it only sets a variable, nothing else)
@@ -52,13 +52,13 @@ export async function injection() {
 //Every kind of delimiters supported by the documentation keeps working
 export async function syntax() {
   const sources = {
-    sugar: "a {{ 1 + 1 }} b {{ \"<i>\" }}\n",
-    escaped: "{%= \"<b>&\" %} | {%- \"<b>&\" %} | <%= \"<b>\" %> | <%- \"<b>\" %>\n",
+    sugar: 'a {{ 1 + 1 }} b {{ "<i>" }}\n',
+    escaped: '{%= "<b>&" %} | {%- "<b>&" %} | <%= "<b>" %> | <%- "<b>" %>\n',
     loops: "{% for (const n of [1, 2]) { %}[{{ n }}]{% } %}<% for (const n of [3, 4]) { %>[<%= n %>]<% } %>\n",
     trimming: "a\n  <%_ if (true) { _%>\nb\n  <%_ } _%>\nc {%- 'x' -%} d\n",
     comments: "one {%# note %}two <%# note %>three\n",
     literal: "<%% literal %%> {{tight}} {text}\n",
-    string: "<%- \"{{ x }}\" %>|<%- \"{%= 1 %}\" %>\n",
+    string: '<%- "{{ x }}" %>|<%- "{%= 1 %}" %>\n',
     include: "{{ 1 }}\n<%- await include('partials/rss.ejs') %>\n{{ 2 }}\n",
   }
   const rendered = {}

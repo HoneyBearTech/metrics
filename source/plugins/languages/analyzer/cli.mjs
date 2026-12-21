@@ -1,5 +1,5 @@
 //Imports
-import {Octokit} from "@octokit/rest"
+import { Octokit } from "@octokit/rest"
 import yargsparser from "yargs-parser"
 import { IndepthAnalyzer } from "./indepth.mjs"
 import { RecentAnalyzer } from "./recent.mjs"

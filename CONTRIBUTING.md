@@ -127,7 +127,7 @@ New features and bug fixes come with tests in [`tests/`](tests/) (test cases are
 
 ## 🎨 Coding standards
 
-The linter is ESLint: run `npm run linter` and fix everything it reports before opening a pull request. A [dprint](https://dprint.dev/) configuration exists in [`.github/config/dprint.json`](.github/config/dprint.json); a CI check for it is planned, so please keep to the existing code style. Follow the conventions of the file you edit, and keep a pull request to one logical change.
+The linter is ESLint: run `npm run linter` and fix everything it reports before opening a pull request. The formatter is [dprint](https://dprint.dev/), set up in [`dprint.json`](dprint.json) at the root of the repository: run `npm run formatter` to check the formatting (the **Lint code** check runs it too), and `npx dprint fmt` to fix what it reports. Follow the conventions of the file you edit, and keep a pull request to one logical change.
 
 ## 🔑 Secret scan
 

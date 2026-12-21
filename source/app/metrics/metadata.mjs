@@ -5,7 +5,7 @@ import { marked } from "marked"
 import path from "path"
 import url from "url"
 import mask from "./mask.mjs"
-import {dumpOptionsPlain, load} from "./yaml.mjs"
+import { dumpOptionsPlain, load } from "./yaml.mjs"
 
 //Defined categories
 const categories = ["core", "github", "social", "community"]
