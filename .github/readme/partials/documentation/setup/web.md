@@ -144,7 +144,7 @@ And start the container using the following command:
 docker run --rm --entrypoint="" -p=127.0.0.1:$PUBLISHED_PORT:$SERVICE_PORT --volume=$SETTINGS:/metrics/settings.json ghcr.io/lowlighter/metrics:$VERSION node source/app/web/index.mjs
 ```
 
-The server is started with `node` rather than `npm start`, so that `docker stop` (which sends `SIGTERM` to the container's first program) reaches it and it stops cleanly.
+The server is started with `node` rather than `npm start`, so that `docker stop` (which sends `SIGTERM` to the container's first program) reaches it. The clean stop on `SIGTERM` is only in images built from this repository (see `docs/installing.md`); the upstream image above is killed once `docker stop` stops waiting (10 seconds by default).
 
 ## 4️ Add images to your profile `README.md`
 
