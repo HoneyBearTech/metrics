@@ -61,6 +61,7 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - Pull request runs start again (2026-12-07): from about 2026-12-03 the spelling and labeling runs started for a pull request ended in "startup failure", because GitHub began blocking `pull_request_target` on public repositories by default. Sean added an Actions policy that allows it; PR #157 also changed rule 3 of the merge rules so one real spelling check is enough.
 - Formatter check in CI (#63): the formatter settings moved to `dprint.json` at the repository root (where they were, the formatter found no files), its plugin is pinned by checksum, 28 files were formatted, and **Lint code** runs `npm run formatter` (PR #182)
 - Docker image runs as an ordinary user (#67): metrics runs as the base image's `node` user (uid 1000) instead of root; the Action gives its output folder to that user, the image makes its own `/renders` folder, and the Action's `.env` file (with the token) is no longer copied into the image it builds (PR #184)
+- Test coverage measured (#66, first part): `npm run test-metrics` records statement coverage across every Node program the tests start, prints it in the **Build and test** log (70.78% on the first run) and fails below 68%; the web server now stops cleanly when asked, so its own code counts (PR #183)
 
 ## In progress
 
@@ -125,6 +126,9 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - **Stale generated file under `.github/`:** the compatibility table. The examples workflow is gone (PR #10).
 - **Shared username filter:** `filters.text` lowercases the text but not the patterns, so callers that pass a mixed-case pattern never match. Fixed where it broke (recently used languages); a general fix would touch many plugins.
 - **Activity event types not seen live:** commit comments and wiki edits couldn't be checked against GitHub's current event format.
+- **Raise test coverage to 80% (#66 stays open):** statement coverage is about 71% (PR #183). Follow-up jobs, one area at a time: the core app first (`source/app/metrics`, `source/app/web`), then the plugins with almost no coverage. Each job raises `statements` in `.c8rc.json` to just below its new figure. At 80%, Sean answers `test_statement_coverage80` on the Best Practices form.
+- **The web server's browser and stop signals:** after a render the web server keeps a browser open, and the browser library reacts to stop signals itself: on Ctrl+C (`SIGINT`) the server then exits at once with code 130, and a render still running when the server is stopped fails. Let the server handle these signals for its browser and close it in its own clean stop (found in review of PR #183).
+- **minimatch 10.2.6 through the coverage tool:** two moderate advisories, no fixed 10.x release; tests only, never reached by outside input (see `docs/dependencies.md`). Take the fix when `test-exclude` allows a fixed version.
 
 ## Security and project health
 
@@ -150,7 +154,7 @@ Toward OpenSSF Baseline Levels 1 and 2 and the Best Practices Passing and Silver
 - **Languages plugin temporary folders:** the analyzer still clones repositories into folders with a predictable name in the shared temporary folder (`analyzer.mjs`, not flagged by code scanning); the same private-folder approach as the signing keys would fit. Its `gpg` commands also break on a temporary folder path with spaces (long-standing).
 - **Sanitising review:** check every rendering path for outside text (planned in `docs/assurance-case.md`).
 - **After PR #182 is merged:** Sean updates the `coding_standards_enforced` answer on the Best Practices form (the formatter check now runs on every pull request) and issue #63 closes.
-- **Known gaps the form will show:** Chrome and the Debian packages not pinned in the Docker image, no test coverage measurement, the older audit findings (see Next), signed releases (none yet).
+- **Known gaps the form will show:** Chrome and the Debian packages not pinned in the Docker image, statement coverage about 71% (measured on every run since PR #183; the form asks for 80%), the older audit findings (see Next), signed releases (none yet).
 
 ## Not planned
 
