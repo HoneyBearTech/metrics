@@ -2,9 +2,9 @@
 import fs from "fs/promises"
 import http from "http"
 import sharp from "sharp"
+import { imgb64 } from "../../../source/app/metrics/utils.mjs"
 import mocks from "../../mocks/index.mjs"
 import picture from "../../mocks/picture.mjs"
-import { imgb64 } from "../../../source/app/metrics/utils.mjs"
 
 const stored = () => fs.readFile(new URL("../../mocks/picture.png", import.meta.url))
 const svg = `<?xml version="1.0" encoding="UTF-8"?>

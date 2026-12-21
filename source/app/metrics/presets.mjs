@@ -1,7 +1,7 @@
 //Imports
 import fs from "fs/promises"
 import metadata from "./metadata.mjs"
-import {load, schema as presetSchema} from "./yaml.mjs"
+import { load, schema as presetSchema } from "./yaml.mjs"
 
 /**Presets parser */
 export default async function presets(list, {log = true, core = null} = {}) {

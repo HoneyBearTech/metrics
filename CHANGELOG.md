@@ -21,6 +21,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - The fork's workflows: current actions pinned to exact commits, upstream-only jobs removed, one CI workflow (PR #10).
 - The spelling check passes, with its dictionary kept up to date (PR #11 and later).
 - The Docker image pins its base image to a digest and installs Deno 2.9.9 from its release file, checked against a checksum, instead of running Deno's install script; Renovate proposes updates to both (PR #171).
+- CI: the **Lint code** job checks formatting with dprint (`npm run formatter`); the formatter settings moved to `dprint.json` at the root, the code was formatted and five one-line doc comments became multi-line comments (PR #182).
 
 ### Fixed
 

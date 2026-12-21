@@ -1,11 +1,11 @@
 //Imports
 import fs from "fs"
+import * as yaml from "js-yaml"
 import os from "os"
 import path from "path"
 import metadata from "../../../source/app/metrics/metadata.mjs"
 import presets from "../../../source/app/metrics/presets.mjs"
-import * as yaml from "js-yaml"
-import {dumpOptions, dumpOptionsPlain, load, schema} from "../../../source/app/metrics/yaml.mjs"
+import { dumpOptions, dumpOptionsPlain, load, schema } from "../../../source/app/metrics/yaml.mjs"
 
 //Read presets from their text, through the real loader (requests are answered with the given text)
 export async function preset() {

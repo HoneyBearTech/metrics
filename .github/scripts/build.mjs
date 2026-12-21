@@ -4,10 +4,10 @@ import fss from "fs"
 import fs from "fs/promises"
 import * as yaml from "js-yaml"
 import paths from "path"
-import {simpleGit as sgit} from "simple-git"
+import { simpleGit as sgit } from "simple-git"
 import url from "url"
 import metadata from "../../source/app/metrics/metadata.mjs"
-import {dumpOptions, dumpOptionsPlain} from "../../source/app/metrics/yaml.mjs"
+import { dumpOptions, dumpOptionsPlain } from "../../source/app/metrics/yaml.mjs"
 
 //Mode
 const [mode = "dryrun"] = process.argv.slice(2)

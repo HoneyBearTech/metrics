@@ -1,15 +1,15 @@
 //Imports
-import {Octokit} from "@octokit/rest"
-import {graphql as octokitGraphql} from "@octokit/graphql"
-import setup from "../../../source/app/metrics/setup.mjs"
-import metrics from "../../../source/app/metrics/index.mjs"
-import mocks from "../../mocks/index.mjs"
-import { svg, formatters } from "../../../source/app/metrics/utils.mjs"
+import { graphql as octokitGraphql } from "@octokit/graphql"
+import { Octokit } from "@octokit/rest"
 import fs from "fs"
+import * as yaml from "js-yaml"
 import path from "path"
 import url from "url"
-import * as yaml from "js-yaml"
+import metrics from "../../../source/app/metrics/index.mjs"
 import metadata from "../../../source/app/metrics/metadata.mjs"
+import setup from "../../../source/app/metrics/setup.mjs"
+import { formatters, svg } from "../../../source/app/metrics/utils.mjs"
+import mocks from "../../mocks/index.mjs"
 
 //Server settings are read the same way the server does (only the extra features change)
 const {conf, Plugins, Templates} = await setup({log: false})
@@ -149,10 +149,12 @@ export async function token() {
       const requests = []
       const imports = {
         metadata: conf.metadata,
-        axios: {get: async address => {
-          requests.push(address)
-          throw new Error("network is disabled")
-        }},
+        axios: {
+          get: async address => {
+            requests.push(address)
+            throw new Error("network is disabled")
+          },
+        },
         run: async () => requests.push("run"),
         fs: {writeFile: async () => requests.push("write"), readdir: async () => [], readFile: async () => "{}"},
         format: formatters().format,

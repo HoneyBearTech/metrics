@@ -113,12 +113,15 @@ export function untouched() {
     },
   }
   let reads = 0
-  const inherited = Object.assign(Object.create({
-    get [Symbol.toStringTag]() {
-      reads++
-      return "Object"
-    },
-  }), {token: "FAKE_INHERITED"})
+  const inherited = Object.assign(
+    Object.create({
+      get [Symbol.toStringTag]() {
+        reads++
+        return "Object"
+      },
+    }),
+    {token: "FAKE_INHERITED"},
+  )
   let traps = 0
   const trap = () => {
     traps++

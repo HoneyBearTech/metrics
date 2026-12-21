@@ -42,12 +42,16 @@ export const gpgFail = () => gpg({fail: true})
 export const gpgNoFolder = () => gpg({fail: false, tmpdir: paths.join(os.tmpdir(), "metrics-missing-folder", "x")})
 
 /**Keys import, with unexpected key ids */
-export const gpgBadId = () => gpg({fail: false, keys: [
-  {key_id: "1A2B; rm -rf x", raw_key: "bad", emails: []},
-  {key_id: "../1A2B", raw_key: "bad", emails: []},
-  {key_id: "", raw_key: "bad", emails: []},
-  {key_id: "5e6f7a8b", raw_key: "key-b", emails: []},
-]})
+export const gpgBadId = () =>
+  gpg({
+    fail: false,
+    keys: [
+      {key_id: "1A2B; rm -rf x", raw_key: "bad", emails: []},
+      {key_id: "../1A2B", raw_key: "bad", emails: []},
+      {key_id: "", raw_key: "bad", emails: []},
+      {key_id: "5e6f7a8b", raw_key: "key-b", emails: []},
+    ],
+  })
 
 /**No keys: no folder is created */
 export async function gpgNone() {

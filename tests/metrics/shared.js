@@ -142,7 +142,7 @@ function split(tests, shards, weights = require("./weights.json")) {
   return tests.map(test => [test, assigned.has(test) ? assigned.get(test) : null])
 }
 
-/**Register the tests of one file
+/** Register the tests of one file
  * Either a shard of the cases ({shard, shards}), or all the community template cases ({community: true}).
  * The community cases install and delete folders in source/templates, which every other test reads, so their file must never run next to another one
  */

@@ -59,6 +59,7 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - Renovate's 11 open updates in one pull request: seven small ones (#144 to #147, #150, #154 the security fix, #155), dprint 0.66.1 (#149), check-spelling 0.0.27 (#151), setup-node 7.2.0 (#152) and puppeteer 26.0.0 (#153) after a live-site check (`docs/reports/2026-12-07-majors-review.md`); Renovate closes its own pull requests after the merge (PR #159)
 
 - Pull request runs start again (2026-12-07): from about 2026-12-03 the spelling and labeling runs started for a pull request ended in "startup failure", because GitHub began blocking `pull_request_target` on public repositories by default. Sean added an Actions policy that allows it; PR #157 also changed rule 3 of the merge rules so one real spelling check is enough.
+- Formatter check in CI (#63): the formatter settings moved to `dprint.json` at the repository root (where they were, the formatter found no files), its plugin is pinned by checksum, 28 files were formatted, and **Lint code** runs `npm run formatter` (PR #182)
 
 ## In progress
 
@@ -82,7 +83,6 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - **Achievements backup:** when the API totals are missing, the plugin reads GitHub's search page, but signed out that page no longer shows a user count, so the backup fails (found in the live-site check of PR #159). Find another source or drop the backup.
 - **Spotify playlist artwork:** the `music` plugin shows no cover picture for the tracks of a Spotify playlist (found on `master` in the live-site check of PR #159).
 - **After PR #159:** check that the first spelling run on `master` with check-spelling 0.0.27 passes, and that Renovate has closed #144 to #155.
-- **Formatter check:** six files aren't formatted (`analyzer.mjs`, `action/index.mjs`, `metrics/utils.mjs` and three `.github/scripts/` files). CI no longer reformats before testing (PR #43); format them, then add a `dprint check` step to lint, after deciding on Renovate's dprint update (#35).
 - **After merging #6:** check that a real Apple Music or Spotify playlist no longer shows the "Explicit" label in titles. The label is only removed when it's clearly separate from the title (see the decisions log).
 - **Private-repository check after PR #36:** the next real metrics run should still show languages from private repositories (simple-git 4 accepts the token clone address in local checks, but no real private clone was tried).
 - **Minimum Node version:** sanitize-html 2.18.2 needs Node 22.12 or newer. CI and the Docker image use Node 24; `package.json` doesn't state an `engines` minimum.
@@ -96,7 +96,7 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
   - **express 5:** done: the web server now runs on express 5 (this replaces Renovate's #118). The four route patterns use the new forms, the repository page's options go on a copy of the request's options, the server's own files are sent with dot folders allowed (an install under `~/.local` works), and a busy port stops the server with an error again. A test in `tests/plugins/web.test.js` covers the routes and the options.
   - **file-type 22:** reviewed: no code change needed, recommended at 22.3.0 for Renovate's #116 (`docs/reports/2026-11-23-file-type-22-review.md`).
 - **Two lint rules are off:** `no-useless-assignment` and `preserve-caught-error` were added to eslint's recommended set and are off to keep the checks unchanged. They find six spots: `source/app/action/index.mjs:582` and `:584`, `source/app/metrics/index.mjs:238`, `source/plugins/isocalendar/index.mjs:81`, `source/plugins/languages/analyzer/analyzer.mjs:121` and `source/plugins/steam/index.mjs:32`. Fix them, then turn the rules on.
-- **Old formatting rules:** eslint 10 marks the formatting rules in `eslint.config.mjs` (spacing, quotes, semicolons and the like) as old, and a later major removes them. Before then, move them to a separate style package, or run the repo's formatter settings (`.github/config/dprint.json`) in CI.
+- **Old formatting rules:** eslint 10 marks the formatting rules in `eslint.config.mjs` (spacing, quotes, semicolons and the like) as old, and a later major removes them. Before then, move them to a separate style package. The formatter (`dprint.json`) now runs in CI (PR #182), so the formatting rules could be dropped from eslint's settings where the formatter already covers them.
 - **SVG check written backwards:** done: the check lives in `source/app/metrics/verify.mjs`. It refuses a malformed picture when `libxmljs2` is installed and skips with a note when it is missing. Tests in `tests/plugins/svg-check.test.js`.
 - **Web options read as text:** the web server passes `plugins.errors.fatal` (as `die`) to the renderer as it came in the query, so `false` and `0` count as on. The `verify` option now reads it like the other true/false options; do the same for this one.
 - **Majors reviewed on 2026-11-23** (`docs/reports/2026-11-23-majors-review.md`): #113 jsdom 31.0.1 and #108 jest 30.5.2 can be taken as they are. These need their own jobs first, in this order:
@@ -145,7 +145,8 @@ Toward OpenSSF Baseline Levels 1 and 2 and the Best Practices Passing and Silver
 - **Secrets the name rule can't see:** a password inside an address setting (such as `api.rest`) and names like `apiToken` or `authorization` aren't masked. No setting or option uses those names today; the test fails if a plugin adds a token option the rule misses.
 - **Languages plugin temporary folders:** the analyzer still clones repositories into folders with a predictable name in the shared temporary folder (`analyzer.mjs`, not flagged by code scanning); the same private-folder approach as the signing keys would fit. Its `gpg` commands also break on a temporary folder path with spaces (long-standing).
 - **Sanitising review:** check every rendering path for outside text (planned in `docs/assurance-case.md`).
-- **Known gaps the form will show:** no formatter check in CI, Chrome and the Debian packages not pinned in the Docker image, no test coverage measurement, the older audit findings (see Next), signed releases (none yet).
+- **After PR #182 is merged:** Sean updates the `coding_standards_enforced` answer on the Best Practices form (the formatter check now runs on every pull request) and issue #63 closes.
+- **Known gaps the form will show:** Chrome and the Debian packages not pinned in the Docker image, no test coverage measurement, the older audit findings (see Next), signed releases (none yet).
 
 ## Not planned
 
