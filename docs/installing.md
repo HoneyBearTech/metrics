@@ -27,7 +27,9 @@ Build the image and run the web server in it:
 ```shell
 docker build -t metrics .
 docker run --rm --entrypoint="" -p 127.0.0.1:3000:3000 \
-  --volume "$PWD/settings.json:/metrics/settings.json" metrics npm start
+  --volume "$PWD/settings.json:/metrics/settings.json" metrics node source/app/web/index.mjs
 ```
+
+The server is started with `node` rather than `npm start`: `docker stop` sends `SIGTERM` to the container's first program, and npm doesn't pass it on, so the server could not stop cleanly.
 
 Without `--entrypoint=""` the container runs the action's entry point instead, which expects the action's `INPUT_*` environment variables. The [Docker guide](../.github/readme/partials/documentation/setup/docker.md) covers that mode, but names the upstream image: replace it with the image you built.

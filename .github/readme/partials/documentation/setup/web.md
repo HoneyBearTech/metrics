@@ -141,8 +141,10 @@ PUBLISHED_PORT=80
 
 And start the container using the following command:
 ```shell
-docker run --rm --entrypoint="" -p=127.0.0.1:$PUBLISHED_PORT:$SERVICE_PORT --volume=$SETTINGS:/metrics/settings.json ghcr.io/lowlighter/metrics:$VERSION npm start
+docker run --rm --entrypoint="" -p=127.0.0.1:$PUBLISHED_PORT:$SERVICE_PORT --volume=$SETTINGS:/metrics/settings.json ghcr.io/lowlighter/metrics:$VERSION node source/app/web/index.mjs
 ```
+
+The server is started with `node` rather than `npm start`, so that `docker stop` (which sends `SIGTERM` to the container's first program) reaches it and it stops cleanly.
 
 ## 4️ Add images to your profile `README.md`
 
