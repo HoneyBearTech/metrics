@@ -45,7 +45,7 @@ Listed in [architecture.md](architecture.md#trust-boundaries). Each is mediated:
 
 ## 5. Known gaps
 
-- The Docker base image and the Deno install script (`curl | sh`) aren't pinned.
+- Google Chrome and the Debian packages in the Docker image install at their newest versions, so two builds of the same commit can differ.
 - About 40 audit findings in the lock file have no fix pull request.
 - Chrome runs with `--no-sandbox` inside the container.
 - There is no coverage measurement, and the formatter isn't checked in CI.

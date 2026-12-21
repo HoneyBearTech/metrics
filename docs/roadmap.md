@@ -4,6 +4,8 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 
 ## Done
 
+- Docker image: the Node base image is pinned to its digest, and Deno is installed from a named release whose checksum is verified, instead of running a script from the internet; Renovate proposes updates to both (PR #171, closes #64)
+- **Dependency review** check: a pull request that adds a package version with a known vulnerability of moderate severity or higher fails (PR #171, closes #65)
 - Tests no longer depend on an outside picture site: the sample data's pictures come from a small file in `tests/mocks/`, after the site they used began answering with a "Bot check" page and broke 202 tests. A download that isn't a picture now gives the blank placeholder instead of failing the whole image, SVG pictures included (PR #172)
 - Tokens kept out of error logs and JSON output: a failed request on the shared web client now keeps only its method and site (`source/app/metrics/utils.mjs`); the headers, full address, body and password sent are removed, while the status and the service's reply stay, so error handling works as before. Errors are shown as a short summary (name, message, code, status, site, stack) in the six result and crash prints, the JSON output, the insights output and the web server's two insights replies (`source/app/metrics/mask.mjs`); building the summary runs none of the error's own code. Tests cover real failed requests to a local test server, unusual errors and every changed print end to end (PR #143)
 - Tokens hidden in the web server's log: a small masking function (`source/app/metrics/mask.mjs`) replaces every setting or request option named `token`, `secret` or `password` (or ending in one after a `.` or `_`, like `oauth.secret` or `worldmap.token`) with `(masked)` in the six log lines that print settings (with `debug` on) or request options; empty values still show; the printed copy holds only data, so printing it runs none of the original's code; tests cover the rule, all 13 token options the plugins declare, unusual values and the six log lines end to end (PR #142)
@@ -87,7 +89,7 @@ This fork carries fixes for the unmaintained upstream project (lowlighter/metric
 - **After PR #39:** check on Renovate's next run that faker, Vue and vue-prism-component majors don't come back as PRs, and that a security PR still arrives without the 3-day wait.
 - **Vulnerabilities no Renovate PR covers:** after the puppeteer 25 upgrade, `npm audit` reports 12 findings (3 high: `@faker-js/faker`, `decode-uri-component`, `query-string`). Each needs its own look.
 - **Vue 3 for the web pages** (optional): a real migration of the four pages and the Prism helper, if the web server matters. Remove the major-update block in `renovate.json` when done (same for faker after a test migration).
-- **Unpinned Docker inputs:** the base image and the Deno install script aren't pinned (both are inherited from upstream). Pin the base image by digest and Deno to a release.
+- **Chrome and the Debian packages in the Docker image aren't pinned:** they install at their newest versions, so two builds of the same commit can differ.
 - **Upgrades skipped on purpose for now:** jsdom 28. (file-type 21 is now in Renovate's #23.)
 - **Upgrades reverted in PR #114, each needing its own job:**
   - **eslint 10:** done: the settings now live in `eslint.config.mjs` (this replaces Renovate's #115). It also drops an old schema package that brings a moderate audit finding.
@@ -128,7 +130,7 @@ Toward OpenSSF Baseline Levels 1 and 2 and the Best Practices Passing and Silver
 
 - **Settings only Sean can change:** turn on the `main-protection` ruleset for `master` (pull requests and the CI checks required, no force-push or deletion); Actions workflow permissions read-only; secret scanning with push protection; Dependabot alerts on and Dependabot security updates off; the repository description (still upstream's); two-factor sign-in. Private vulnerability reporting is already on.
 - **After the sign-off check is merged:** Sean adds **DCO sign-off** to the `main-protection` ruleset's required checks; then the Best Practices sign-off answer and issue #56 are updated. The check only sees the first 250 commits of a pull request (a GitHub limit); making it fail when there are more belongs in the house standard's workflow, which every repository copies.
-- **New CI checks** in their own job: dependency review, secret scanning. Sean applies the workflow files; check that Renovate pull requests still pass all checks before merging more.
+- **After the dependency review check is merged:** confirm it passes on the first Renovate pull request. Sean can then add **Dependency review** to the `main-protection` ruleset's required checks; **Lint code**, **Build and test** and **Analyze code** aren't required there either.
 - **`decode-uri-component`** (2 alerts, the maps plugin's library): no fix is possible through an override (the fixed 0.5 is a newer module format that the maps library's `query-string` 7 can't load), and the maps library only builds query strings and never parses them, so the vulnerable decoding never runs; dismiss as "Vulnerable code is not actually used" (part 2 of the dismissals).
 - **`crypto-js` is no longer maintained** (the maps plugin's library uses it); the current version has no known vulnerability, but a replacement belongs with that library's next upgrade.
 - **Code scanning and Dependabot findings:** worked through in the order of `docs/reports/2026-11-21-security-findings-plan.md` (ten jobs: the web server's sign-in redirect first, then the lock file refresh and overrides, small code fixes, deleting upstream scripts, Sean's dismissals, Docker pinning, settings, a workflow tidy-up and the reviewed major upgrades).
@@ -143,7 +145,7 @@ Toward OpenSSF Baseline Levels 1 and 2 and the Best Practices Passing and Silver
 - **Secrets the name rule can't see:** a password inside an address setting (such as `api.rest`) and names like `apiToken` or `authorization` aren't masked. No setting or option uses those names today; the test fails if a plugin adds a token option the rule misses.
 - **Languages plugin temporary folders:** the analyzer still clones repositories into folders with a predictable name in the shared temporary folder (`analyzer.mjs`, not flagged by code scanning); the same private-folder approach as the signing keys would fit. Its `gpg` commands also break on a temporary folder path with spaces (long-standing).
 - **Sanitising review:** check every rendering path for outside text (planned in `docs/assurance-case.md`).
-- **Known gaps the form will show:** no formatter check in CI, unpinned Docker base image and Deno install, no test coverage measurement, the older audit findings (see Next), signed releases (none yet).
+- **Known gaps the form will show:** no formatter check in CI, Chrome and the Debian packages not pinned in the Docker image, no test coverage measurement, the older audit findings (see Next), signed releases (none yet).
 
 ## Not planned
 
