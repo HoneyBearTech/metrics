@@ -13,11 +13,13 @@ async function create({size, options = {}, fail = false, same = false}) {
   if (same)
     images.fill(images[0])
   let i = 0
-  const page = {screenshot: async () => {
-    if (fail)
-      throw new Error("screenshot failed")
-    return images[i++]
-  }}
+  const page = {
+    screenshot: async () => {
+      if (fail)
+        throw new Error("screenshot failed")
+      return images[i++]
+    },
+  }
   const result = await gif({page, width: 40, height: 30, frames: 3, ...options})
   const prefix = "data:image/gif;base64,"
   if (!result.startsWith(prefix))
