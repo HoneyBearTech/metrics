@@ -1,9 +1,9 @@
 /**Mocked data */
 export default function({faker, url, options}) {
   //Coingecko api
-  if (/^https:..api.coingecko.com.api.v3.coins.*$/.test(url)) {
-    //Get market chart
-    if (/market_chart/.test(url)) {
+  if (/^https:[/][/]api[.]coingecko[.]com[/]api[/]v3[/]coins[/][^/?#]+[/]market_chart$/.test(url)) {
+    //Get market chart (only answered when the query has every parameter the plugin sends)
+    if (["vs_currency", "days", "precision"].every(param => options?.params?.[param] !== undefined)) {
       console.debug(`metrics/compute/mocks > mocking coingecko api result > ${url}`)
       return ({
         status: 200,
@@ -12,7 +12,9 @@ export default function({faker, url, options}) {
         },
       })
     }
-    //Get coin
+  }
+  if ((/^https:[/][/]api[.]coingecko[.]com[/]api[/]v3[/]coins[/][^/?#]+$/.test(url)) && (options?.params?.market_data !== undefined)) {
+    //Get coin (the market data parameter tells it apart from other addresses of the same shape, such as /coins/markets)
     console.debug(`metrics/compute/mocks > mocking coingecko api result > ${url}`)
     return ({
       status: 200,
