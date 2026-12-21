@@ -48,3 +48,41 @@
     verify: 'yes'
   modes:
     - web
+- name: 🧱 Core - Anniversary decoration
+  uses: lowlighter/metrics@latest
+  with:
+    token: MOCKED_TOKEN
+    base: header
+    debug_flags: --cakeday
+    use_mocked_data: 'yes'
+    verify: 'yes'
+- name: 🧱 Core - Halloween colors
+  uses: lowlighter/metrics@latest
+  with:
+    token: MOCKED_TOKEN
+    base: header
+    debug_flags: --halloween
+    plugin_isocalendar: 'yes'
+    plugin_calendar: 'yes'
+    use_mocked_data: 'yes'
+    verify: 'yes'
+- name: 🧱 Core - Winter colors
+  uses: lowlighter/metrics@latest
+  with:
+    token: MOCKED_TOKEN
+    base: header
+    debug_flags: --winter
+    plugin_isocalendar: 'yes'
+    plugin_calendar: 'yes'
+    use_mocked_data: 'yes'
+    verify: 'yes'
+- name: 🧱 Core - Local preset
+  uses: lowlighter/metrics@latest
+  with:
+    token: MOCKED_TOKEN
+    base: header, repositories
+    config_presets: tests/mocks/presets/sample.yml
+    use_mocked_data: 'yes'
+    verify: 'yes'
+  modes:
+    - action

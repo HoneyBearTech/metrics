@@ -1,0 +1,5 @@
+# Sample preset read from a local file by the tests
+schema: v1
+with:
+  config_display: large
+  config_animations: no
