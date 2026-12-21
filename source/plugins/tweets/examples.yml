@@ -10,7 +10,8 @@
   prod:
     skip: true
   test:
-    skip: true
+    with:
+      plugin_tweets_limit: 2
 
 - name: Latest tweets including attachments
   uses: lowlighter/metrics@latest
@@ -24,6 +25,4 @@
     plugin_tweets_user: github
     plugin_tweets_limit: 1
   prod:
-    skip: true
-  test:
     skip: true

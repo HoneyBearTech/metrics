@@ -42,10 +42,11 @@ export default async function({graphql, rest}) {
     console.debug("metrics/compute/mocks > mocking pictures")
     const unmocked = globalThis.fetch
 
-    //Mocked fetch: only the address of the mocked pictures is answered here
+    //Mocked fetch: only the address of the mocked pictures and the websites of the splatoon plugin's pictures are answered here
+    const splatoon = /^https:[/][/](?:cdn[.]wikimg[.]net|[\w-]+[.]baas[.]nintendo[.]com)[/]/
     globalThis.fetch = new Proxy(unmocked, {
       apply(target, that, args) {
-        if (args[0] === picture)
+        if ((args[0] === picture) || (splatoon.test(args[0])))
           return fs.readFile(paths.join(__mocks, "picture.png")).then(content => new Response(content, {headers: {"content-type": "image/png"}}))
         return Reflect.apply(target, that, args)
       },
