@@ -21,7 +21,8 @@ export function verifying(value) {
   return /^(?:[Tt]rue|[Oo]n|[Yy]es|1)$/.test(value)
 }
 
-/**Markdown output renders a template chosen by the request (a link or a path in a repository), which is code.
+/**
+ * Markdown output renders a template chosen by the request (a link or a path in a repository), which is code.
  * It is only allowed with the extra feature "metrics.run.user.template" (or all of them), whatever the allowed outputs are, as "auto" may also lead to it.
  */
 export function markdownForbidden({conf, q, convert}) {
@@ -30,7 +31,8 @@ export function markdownForbidden({conf, q, convert}) {
   return (/markdown/.test(format)) && (features !== true) && (!(Array.isArray(features) && features.includes("metrics.run.user.template")))
 }
 
-/**Add the extra features given to logged-in sessions to a copy of the configuration (the shared configuration is never changed).
+/**
+ * Add the extra features given to logged-in sessions to a copy of the configuration (the shared configuration is never changed).
  * Unset or disabled features start from an empty list, and nothing is added when all features are already enabled.
  */
 export function withLoggedFeatures(conf) {
