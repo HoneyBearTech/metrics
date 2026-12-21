@@ -31,6 +31,7 @@ docker run --rm --entrypoint="" -p 127.0.0.1:3000:3000 \
 ```
 
 The container runs as the ordinary user `node` (uid 1000), not as root: a settings file you mount must be readable by that user, and a folder you mount for output must be writable by it.
+
 The server is started with `node` rather than `npm start`: `docker stop` sends `SIGTERM` to the container's first program, and npm doesn't pass it on, so the server could not stop cleanly.
 
 Without `--entrypoint=""` the container runs the action's entry point instead, which expects the action's `INPUT_*` environment variables. The [Docker guide](../.github/readme/partials/documentation/setup/docker.md) covers that mode, but names the upstream image: replace it with the image you built.
