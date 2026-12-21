@@ -17,6 +17,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 ### Changed
 
 - Dependencies updated within their current major versions (PR #4, landed on `master` through PR #7), sanitize-html 2.18.2 and simple-git 4.1.0 (PR #36).
+- The Docker image runs as the ordinary `node` user (uid 1000) instead of root, and the Action hands its renders folder to that user (PR #184).
 - Renovate skips major updates for faker, Vue and vue-prism-component, and waits 3 days before ordinary updates (PR #39).
 - CI: lint installs without install scripts, code scanning runs alongside lint, the formatter step that changed files before testing is gone, and every job has a time limit (PR #43).
 - The fork's workflows: current actions pinned to exact commits, upstream-only jobs removed, one CI workflow (PR #10).
@@ -26,6 +27,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 
 ### Fixed
 
+- The Action's `.env` file (which holds the inputs, including the token) is no longer copied into the locally built Docker image (PR #184).
 - The Docker image builds on Node 24 again; ruby and `licensed` are dropped (PR #3).
 - Plugins repaired after GitHub API changes: activity, habits, recently used languages, code, achievements and projects (PR #5).
 - Small fixes to the lines, music, wakatime, steam and notable plugins (PR #6).
