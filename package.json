@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node source/app/web/index.mjs",
     "test": "jest --runInBand",
-    "test-metrics": "jest --maxWorkers=4 --verbose tests/metrics/part- tests/plugins/ && jest --runInBand --verbose tests/metrics/community.test.js",
+    "test-metrics": "c8 sh -c 'jest --maxWorkers=4 --verbose tests/metrics/part- tests/plugins/ && jest --runInBand --verbose tests/metrics/community.test.js'",
     "build": "node .github/scripts/build.mjs",
     "quickstart": "node .github/scripts/quickstart/index.mjs",
     "linter": "eslint source/**/*.mjs --quiet",
@@ -64,6 +64,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "c8": "^12.0.0",
     "dprint": "^0.67.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",

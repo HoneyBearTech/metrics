@@ -23,7 +23,7 @@ Listed in [architecture.md](architecture.md#trust-boundaries). Each is mediated:
 
 ## 3. Secure design principles
 
-- **Least privilege.** The token needs no scopes by default, and each plugin's guide lists the extra scopes it needs. Workflows have `contents: read`; the code scanning job adds only `security-events: write` (`test.yml`).
+- **Least privilege.** The token needs no scopes by default, and each plugin's guide lists the extra scopes it needs. Workflows have `contents: read`; the code scanning job adds only `security-events: write` (`test.yml`). The Docker image runs as the ordinary `node` user (uid 1000), not as root; Chrome still runs without its own sandbox ([security](security.md)).
 - **Secure defaults.** Risky features (commands, user CSS and JavaScript, remote templates, optional modules) are off in the web server unless named in `extras` in `settings.json`.
 - **Economy of mechanism.** The same engine serves the action and the web server; settings come from one place.
 - **Minimal attack surface.** The web server only serves what `instance.mjs` registers; the modes (`embed`, `insights`) and the OAuth routes can be turned off.
@@ -48,7 +48,7 @@ Listed in [architecture.md](architecture.md#trust-boundaries). Each is mediated:
 - Google Chrome and the Debian packages in the Docker image install at their newest versions, so two builds of the same commit can differ.
 - About 40 audit findings in the lock file have no fix pull request.
 - Chrome runs with `--no-sandbox` inside the container.
-- There is no coverage measurement.
+- CI measures statement coverage on every run (about 71% when this was added) and fails if it drops below 68%; this is below the 80% Best Practices target, and follow-up work raises it. The tool (c8) counts each source line as a statement, so its statements and lines figures are the same and the figure is a line-based measure.
 - No fuzzing, and the web pages have had no accessibility or security testing beyond CodeQL.
 
 The [roadmap](roadmap.md) lists each of these.
