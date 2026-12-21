@@ -1353,7 +1353,7 @@
         ...(set.plugins.enabled.calendar
           ? ({
             calendar: {
-              years: new Array(count(options["calendar.years"], 2)).fill(0).map((_, index) => ({
+              years: new Array(count(options["calendar.limit"], 2)).fill(0).map((_, index) => ({
                 year: new Date().getFullYear() - index,
                 weeks: new Array(53).fill(0).map(() => ({
                   contributionDays: new Array(7).fill(0).map(() => ({
