@@ -10,6 +10,7 @@
     "build": "node .github/scripts/build.mjs",
     "quickstart": "node .github/scripts/quickstart/index.mjs",
     "linter": "eslint source/**/*.mjs --quiet",
+    "formatter": "dprint check",
     "dev": "nodemon source/app/web/index.mjs -e mjs,css,ejs,json",
     "indepth": "node source/plugins/languages/analyzers.mjs"
   },
