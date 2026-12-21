@@ -30,11 +30,13 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      # The linter needs no install scripts (the only one downloads a browser and took about 10 minutes)
+      # The linter and the formatter need no install scripts (the only one downloads a browser and took about 10 minutes); the formatter's program comes from its platform package, not an install script
       - name: Setup metrics
         run: npm ci --ignore-scripts
       - name: Run linter
         run: npm run linter
+      - name: Check formatting
+        run: npm run formatter
 
   # Build docker image from branch and run tests
   build:

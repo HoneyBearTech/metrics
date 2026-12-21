@@ -13,10 +13,13 @@ const name = "a/b?c#d"
 async function load(file, respond) {
   const script = fs.readFileSync(path.join(statics, file), "utf8")
   const requests = []
-  const axios = {defaults: {headers: {common: {}}}, get: async url => {
-    requests.push(url)
-    return {data: respond(url)}
-  }}
+  const axios = {
+    defaults: {headers: {common: {}}},
+    get: async url => {
+      requests.push(url)
+      return {data: respond(url)}
+    },
+  }
   let options = null
   function Vue(value) {
     options = value

@@ -32,7 +32,8 @@ export function isError(value) {
   return false
 }
 
-/**Text of a value in JSON, with errors shown as their summary, as they may hold what was sent with a failed request.
+/**
+ * Text of a value in JSON, with errors shown as their summary, as they may hold what was sent with a failed request.
  * JSON.stringify runs the toJSON of a value before its replacer sees it, so errors are replaced in the object holding them, before they are reached.
  * "convert" is a replacer applied to the other values.
  */
@@ -88,7 +89,8 @@ function own(value, key) {
   return Object.getOwnPropertyDescriptor(value, key)?.value
 }
 
-/**Read a list of code lines with no hook set to write it, as one could copy any field of the error (the list is then written the standard way).
+/**
+ * Read a list of code lines with no hook set to write it, as one could copy any field of the error (the list is then written the standard way).
  * An own empty "prepareStackTrace" hides any inherited one, and what was there is put back right after. Nothing is returned if that fails.
  */
 function unhooked(read) {

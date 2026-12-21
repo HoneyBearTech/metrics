@@ -1,7 +1,7 @@
 //Imports
 import ejs from "ejs"
 import util from "util"
-import mask, {stringify} from "./mask.mjs"
+import mask, { stringify } from "./mask.mjs"
 import * as utils from "./utils.mjs"
 import verification from "./verify.mjs"
 

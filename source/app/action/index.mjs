@@ -1,15 +1,15 @@
 //Imports
 import * as core from "@actions/core"
 import * as github from "@actions/github"
-import {graphql as octokitGraphql} from "@octokit/graphql"
+import { graphql as octokitGraphql } from "@octokit/graphql"
 import processes from "child_process"
 import fs from "fs/promises"
 import paths from "path"
-import {simpleGit as sgit} from "simple-git"
+import { simpleGit as sgit } from "simple-git"
 import util from "util"
 import mocks from "../../../tests/mocks/index.mjs"
-import mask from "../metrics/mask.mjs"
 import metrics from "../metrics/index.mjs"
+import mask from "../metrics/mask.mjs"
 import presets from "../metrics/presets.mjs"
 import setup from "../metrics/setup.mjs"
 process.on("unhandledRejection", error => {

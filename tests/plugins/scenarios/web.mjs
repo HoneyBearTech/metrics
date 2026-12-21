@@ -1,7 +1,7 @@
 //Imports
 import axios from "axios"
 import setup from "../../../source/app/metrics/setup.mjs"
-import {extrasFeatures, markdownForbidden, presetsAllowed, verifying, withLoggedFeatures} from "../../../source/app/web/instance.mjs"
+import { extrasFeatures, markdownForbidden, presetsAllowed, verifying, withLoggedFeatures } from "../../../source/app/web/instance.mjs"
 
 //Marker set by a template if it is ever run (it only sets a variable, nothing else)
 const marker = "{% globalThis.__marker = 1 %}marker"

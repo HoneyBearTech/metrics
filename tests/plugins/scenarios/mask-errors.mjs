@@ -1,5 +1,5 @@
 //Imports
-import axios, {AxiosError} from "axios"
+import axios, { AxiosError } from "axios"
 import express from "express"
 import fs from "fs"
 import http from "http"
@@ -7,7 +7,7 @@ import { registerHooks } from "module"
 import path from "path"
 import url from "url"
 import util from "util"
-import mask, {stringify} from "../../../source/app/metrics/mask.mjs"
+import mask, { stringify } from "../../../source/app/metrics/mask.mjs"
 import * as utils from "../../../source/app/metrics/utils.mjs"
 import core from "../../../source/plugins/core/index.mjs"
 

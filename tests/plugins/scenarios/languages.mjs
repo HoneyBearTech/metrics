@@ -79,7 +79,7 @@ export async function kinds() {
     "main.js": "+const a = 1",
     "main.py": "+print('hello')",
     "style.css": "+a { color: red }",
-    "data.json": "+{\"a\": 1}",
+    "data.json": '+{"a": 1}',
   }
   const rest = {
     activity: {
@@ -166,7 +166,7 @@ export async function indepth() {
     await git("init -q -b main")
     await write("src/index.js", "const a = 1", "export default a")
     await write("main.py", "print('hello')")
-    await write("data.json", "{\"a\": 1}")
+    await write("data.json", '{"a": 1}')
     await git("add .")
     await git("commit -q --no-gpg-sign -m first")
     await write("style.css", "a { color: red; }")

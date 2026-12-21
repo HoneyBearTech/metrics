@@ -31,7 +31,6 @@ export default [
 
     // Rules
     rules: {
-
       // Avoid useless statements
       "no-unused-vars": ["error", {argsIgnorePattern: "^_", caughtErrors: "none"}],
       "no-unused-expressions": "error",
