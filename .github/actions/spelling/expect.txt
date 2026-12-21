@@ -357,7 +357,9 @@ sgv
 Shikimori
 shipit
 shm
+SIGINT
 SIGKILL
+SIGTERM
 SINGLEDOWN
 SINGLEUP
 sourced

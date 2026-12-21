@@ -55,7 +55,16 @@ function webInstance(port) {
       web.instance.on("error", error => reject(error))
       web.instance.on("exit", (code, signal) => reject(new Error(`Web instance on port ${port} exited before it was ready (code: ${code}, signal: ${signal})\n${stderr || stdout}`)))
     })
-  web.stop = async () => await web.instance?.kill("SIGKILL")
+  //Ask the web instance to stop (so it can write its coverage record) and wait until it has, with a forced kill if it takes too long
+  web.stop = async () =>
+    new Promise(solve => {
+      const {instance} = web
+      if ((!instance) || (instance.exitCode !== null) || (instance.signalCode !== null))
+        return solve()
+      const fallback = setTimeout(() => instance.kill("SIGKILL"), 10 * 1000)
+      instance.once("exit", () => (clearTimeout(fallback), solve()))
+      instance.kill("SIGTERM")
+    })
   return web
 }
 
