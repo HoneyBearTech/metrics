@@ -154,7 +154,7 @@
                   text: 'Checkout metrics from  <span class="mention">@lowlighter</span>  !  <span class="hashtag">#GitHub</span> ',
                   mentions: ["lowlighter"],
                 },
-                ...new Array(Number(options["tweets.limit"]) - 1).fill(null).map(_ => ({
+                ...new Array(Math.max(0, Number(options["tweets.limit"]) - 1)).fill(null).map(_ => ({
                   id: faker.number.int(100000000000000).toString(),
                   created_at: faker.date.recent(),
                   text: faker.lorem.paragraph(),
@@ -564,13 +564,13 @@
                   return Object.keys(this.hours).filter(key => /^\d+$/.test(key)).map(key => [key, this.hours[key]]).sort((a, b) => b[1] - a[1]).shift()?.[0]
                 },
                 hours: {
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
                   get max() {
                     return Object.keys(this).filter(key => /^\d+$/.test(key)).map(key => [key, this[key]]).sort((a, b) => b[1] - a[1]).shift()?.[1]
                   },
@@ -953,7 +953,7 @@
                 }))
                 let percents = 100
                 for (const result of results) {
-                  result.percent = 1 + faker.number.int(percents - 1)
+                  result.percent = percents > 0 ? 1 + faker.number.int(percents - 1) : 0
                   percents -= result.percent
                   result.percent /= 100
                 }
