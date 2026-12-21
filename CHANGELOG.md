@@ -26,6 +26,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 
 ### Fixed
 
+- The Action's `.env` file (which holds the inputs, including the token) is no longer copied into the locally built Docker image (PR #184).
 - The Docker image builds on Node 24 again; ruby and `licensed` are dropped (PR #3).
 - Plugins repaired after GitHub API changes: activity, habits, recently used languages, code, achievements and projects (PR #5).
 - Small fixes to the lines, music, wakatime, steam and notable plugins (PR #6).
