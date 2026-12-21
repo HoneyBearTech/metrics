@@ -12,7 +12,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - A Renovate configuration (`renovate.json`) and the repository's guidelines, with the rule for when a Renovate pull request may be merged (PR #40).
 - `steam` and `notable` plugin options (PR #6).
 - A **Dependency review** check: a pull request that adds a package version with a known vulnerability of moderate severity or higher fails (PR #171).
-- Test coverage: `npm run test-metrics` measures statement coverage with c8 across every program the tests start and prints a summary in the **Build and test** log, and the web server stops cleanly on `SIGTERM` or `SIGINT` (PR #183).
+- Test coverage: `npm run test-metrics` measures statement coverage with c8 across every program the tests start and prints a summary in the **Build and test** log, failing below 68% statement coverage, and the web server stops cleanly on `SIGTERM` or `SIGINT` (PR #183).
 
 ### Changed
 
