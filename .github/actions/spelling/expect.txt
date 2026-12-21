@@ -142,6 +142,7 @@ gettoptracks
 ghactions
 ghcr
 ghquery
+GHSA
 gifencoder
 gionkunz
 Gister
