@@ -13,27 +13,33 @@ describe("Preview of the wakatime plugin", () => {
   const partial = fs.readFileSync(path.join(__dirname, "../../source/templates/classic/partials/wakatime.ejs"), "utf8")
   const template = {image: "<%- await include(`partials/wakatime.ejs`) %>", style: "", fonts: "", partials: ["wakatime"]}
 
-  //Always draw the highest number allowed (the real faker still refuses a range that is not valid)
-  const highest = range => {
-    const {min = 0, max} = typeof range === "number" ? {max: range} : range
-    faker.number.int({min, max})
-    return max
-  }
-  placeholder.init({
-    ejs,
-    faker: {...faker, number: {int: highest, float: options => faker.number.float(options)}},
-    axios: {get: async url => ({data: url === "/.templates/classic" ? template : partial})},
-  })
-
-  test("Renders when the first entry takes the whole percentage", async () => {
+  //Render the example with every number drawn at its lowest or highest (the real faker still refuses a range that is not valid)
+  async function percentages(draw) {
+    const int = range => {
+      const {min = 0, max} = typeof range === "number" ? {max: range} : range
+      faker.number.int({min, max})
+      return {lowest: min, highest: max}[draw]
+    }
+    placeholder.init({
+      ejs,
+      faker: {...faker, number: {int, float: options => faker.number.float(options)}},
+      axios: {get: async url => ({data: url === "/.templates/classic" ? template : partial})},
+    })
     const rendered = await placeholder({
       templates: {selected: "classic"},
       plugins: {enabled: {wakatime: true, base: {}}, options: {"wakatime.sections": "languages-graphs", "wakatime.days": 7}},
       config: {},
     })
-    const percentages = [...rendered.matchAll(/<span class="value">(.*?)<[/]span>/g)].map(([_, value]) => value)
     expect(rendered).toContain("Language activity")
-    expect(percentages).toEqual(["100%", "0%", "0%", "0%", "0%", "0%"])
+    return [...rendered.matchAll(/<span class="value">(.*?)<[/]span>/g)].map(([_, value]) => value)
+  }
+
+  test("Renders when the first entry takes the whole percentage", async () => {
+    expect(await percentages("highest")).toEqual(["100%", "0%", "0%", "0%", "0%", "0%"])
+  })
+
+  test("Adds up to 100% when every number drawn is the lowest", async () => {
+    expect(await percentages("lowest")).toEqual(["97%", "1%", "1%", "1%"])
   })
 })
 

@@ -968,8 +968,9 @@
                   total_seconds: faker.number.int(1000000),
                 }))
                 let percents = 100
-                for (const result of results) {
-                  result.percent = percents > 0 ? 1 + faker.number.int(percents - 1) : 0
+                for (const [index, result] of results.entries()) {
+                  //The last entry gets what is left, so the total is always 100%
+                  result.percent = index === results.length - 1 ? percents : percents > 0 ? 1 + faker.number.int(percents - 1) : 0
                   percents -= result.percent
                   result.percent /= 100
                 }
