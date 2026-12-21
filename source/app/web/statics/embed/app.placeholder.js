@@ -833,7 +833,7 @@
                   },
                   starred: "1 day ago",
                 },
-                ...new Array(Number(options["stars.limit"]) - 1).fill(null).map((_, i) => ({
+                ...new Array(Math.max(0, Number(options["stars.limit"]) - 1)).fill(null).map((_, i) => ({
                   starredAt: faker.date.recent(),
                   node: {
                     description: faker.lorem.sentence(),
