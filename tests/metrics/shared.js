@@ -81,8 +81,31 @@ function webInstance(port) {
   return web
 }
 
+//Options and settings handed to the preview script, as the web page does (see source/app/web/statics/embed/app.js)
+//Every option starts with its default from the plugins' metadata, then the values of the case are put on top
+function placeholderInputs(metadata, vars) {
+  const {core, ...plugins} = metadata.plugins
+  const query = Object.fromEntries(Object.entries(vars).map(([key, value]) => [key.replace(/^plugin_/, "").replace(/_/g, "."), value]))
+  //Yes/no values are read like the app does (see metadata.mjs), other values are kept as they are
+  const read = (value, {type, defaulted}) => {
+    if (type !== "boolean")
+      return value
+    return /^(?:[Tt]rue|[Oo]n|[Yy]es|1)$/.test(value) ? true : /^(?:[Ff]alse|[Oo]ff|[Nn]o|0)$/.test(value) ? false : defaulted
+  }
+  const fill = web => Object.fromEntries(Object.entries(web).map(([key, input]) => [key, key in query ? read(query[key], input) : input.defaulted]))
+  //Plugins options
+  const options = {...query, ...Object.assign({}, ...Object.values(plugins).map(({web}) => fill(web)))}
+  //Picture-wide settings, without their prefix
+  const config = Object.fromEntries(Object.entries(fill(core.web)).filter(([key]) => /^config[.]/.test(key)).map(([key, value]) => [key.replace(/^config[.]/, ""), value]))
+  //Plugins switched on by their plain names, and parts of the base content
+  const enabled = Object.fromEntries(Object.entries(plugins).filter(([name]) => name !== "base").map(([name, {web}]) => [name, read(vars[`plugin_${name}`] ?? false, web[name])]))
+  const parts = `${vars.base || ""}`.split(",").map(part => part.trim())
+  const base = Object.fromEntries(["header", "activity", "community", "repositories", "metadata"].map(part => [part, parts.includes(part)]))
+  return {options, config, enabled: {...enabled, base}}
+}
+
 //Web instance placeholder
-function placeholderInstance(port) {
+function placeholderInstance(port, metadata) {
   require("../../source/app/web/statics/embed/app.placeholder.js")
   const placeholder = globalThis.placeholder
   delete globalThis.placeholder
@@ -95,19 +118,23 @@ function placeholderInstance(port) {
       },
     },
   })
-  placeholder.run = async vars => {
-    const options = Object.fromEntries(Object.entries(vars).map(([key, value]) => [key.replace(/^plugin_/, "").replace(/_/g, "."), value]))
-    const enabled = Object.fromEntries(Object.entries(vars).filter(([key]) => /^plugin_[a-z]+$/.test(key)))
-    const config = Object.fromEntries(Object.entries(options).filter(([key]) => /^config[.]/.test(key)))
-    const base = Object.fromEntries(Object.entries(options).filter(([key]) => /^base[.]/.test(key)))
-    return typeof await placeholder({
+  placeholder.render = async vars => {
+    const {options, config, enabled} = placeholderInputs(metadata, vars)
+    return placeholder({
       templates: {selected: vars.template},
-      plugins: {enabled: {...enabled, base}, options},
+      plugins: {enabled, options},
       config,
       version: "TEST",
       user: "lowlighter",
       avatar: "https://github.com/lowlighter.png",
-    }) === "string"
+    })
+  }
+  placeholder.run = async vars => {
+    const preview = await placeholder.render(vars)
+    //Shown in place of a ready-made picture that could not be loaded
+    if (`${preview}`.includes("(could not render placeholder)"))
+      throw new Error("A ready-made picture of the preview could not be loaded")
+    return typeof preview === "string"
   }
   return placeholder
 }
@@ -170,8 +197,8 @@ function split(tests, shards, weights = require("./weights.json")) {
  */
 function run({shard, shards, port, community = false}) {
   const web = webInstance(port)
-  const placeholder = placeholderInstance(port)
   const metadata = loadMetadata()
+  const placeholder = placeholderInstance(port, metadata)
   //Cases of this file, in the same order as in the cases files
   const tests = split(index(metadata), shards ?? 1).filter(([{2: {community: isCommunity}}, assigned]) => community ? isCommunity : assigned === shard).map(([test]) => test)
   const folders = ["@classic", "@terminal", ".community"].map(folder => path.join(root, "source/templates", folder))
@@ -223,6 +250,7 @@ function run({shard, shards, port, community = false}) {
       }
     }))
 
+  //The template comes last, as the web page only previews these two (a case may ask for the repository template, which the page hides)
   describe("Web instance (placeholder)", () =>
     describe.each([
       ["classic", {}],
@@ -232,9 +260,9 @@ function run({shard, shards, port, community = false}) {
         if ((skip.includes(template)) || ((modes.length) && (!modes.includes("placeholder"))))
           test.skip(name, () => null)
         else
-          test(name, async () => expect(await placeholder.run({template, base: 0, ...query, ...input})).toBe(true), timeout)
+          test(name, async () => expect(await placeholder.run({base: 0, ...query, ...input, template})).toBe(true), timeout)
       }
     }))
 }
 
-module.exports = {run, split, index}
+module.exports = {run, split, index, webInstance, placeholderInstance, loadMetadata}
