@@ -59,15 +59,21 @@ function webInstance(port) {
   web.stop = async () =>
     new Promise(solve => {
       const {instance} = web
-      if ((!instance) || (instance.exitCode !== null) || (instance.signalCode !== null))
+      //Not a clean stop (its coverage may be lost), but the tests themselves are not failed for it
+      const check = (code, signal, forced = false) => {
+        if ((code !== 0) || (signal) || (forced))
+          console.warn(`Web instance on port ${port} did not stop cleanly (code: ${code}, signal: ${signal}${forced ? ", killed after 10s" : ""})`)
+      }
+      if (!instance)
         return solve()
+      //Already exited before the teardown
+      if ((instance.exitCode !== null) || (instance.signalCode !== null))
+        return (check(instance.exitCode, instance.signalCode), solve())
       let forced = false
       const fallback = setTimeout(() => (forced = true, instance.kill("SIGKILL")), 10 * 1000)
       instance.once("exit", (code, signal) => {
         clearTimeout(fallback)
-        //Not a clean stop (its coverage may be lost), but the tests themselves are not failed for it
-        if ((code !== 0) || (signal) || (forced))
-          console.warn(`Web instance on port ${port} did not stop cleanly (code: ${code}, signal: ${signal}${forced ? ", killed after 10s" : ""})`)
+        check(code, signal, forced)
         solve()
       })
       instance.kill("SIGTERM")
