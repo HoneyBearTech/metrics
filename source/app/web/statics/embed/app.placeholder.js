@@ -227,7 +227,7 @@
                   return {
                     open: faker.number.int(this.open),
                     closed: faker.number.int(this.closed),
-                    merged: faker.number.int(this.skipped),
+                    merged: faker.number.int(this.merged),
                     drafts: faker.number.int(this.drafts),
                   }
                 },
