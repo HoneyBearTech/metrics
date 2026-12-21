@@ -1548,6 +1548,8 @@ runs:
         # Renders output folder
         METRICS_RENDERS="/metrics_renders"
         sudo mkdir -p $METRICS_RENDERS
+        # The container runs as uid 1000 (not root), so it must own the folder and any images already in it
+        sudo chown -R 1000:1000 $METRICS_RENDERS
         echo "Renders output folder: $METRICS_RENDERS"
 
         # Source repository (picked from action name)
