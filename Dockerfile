@@ -11,13 +11,12 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG DENO_VERSION=v2.9.9
 ARG DENO_CHECKSUM=96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909
 
-# Copy repository
-COPY . /metrics
+# Copy repository (owned by the user that runs metrics, so no second copy is stored in a later layer)
+COPY --chown=node:node . /metrics
 WORKDIR /metrics
 
 # Setup
-RUN chmod +x /metrics/source/app/action/index.mjs \
-  && apt-get update \
+RUN apt-get update \
   # Install latest chrome stable package (signed keyring, apt-key is gone) and fonts to support major charsets
   && apt-get install -y --no-install-recommends wget gnupg ca-certificates \
   && wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
@@ -36,9 +35,13 @@ RUN chmod +x /metrics/source/app/action/index.mjs \
   # Install python for node-gyp
   && apt-get install -y --no-install-recommends python3 \
   # Clean apt/lists
-  && rm -rf /var/lib/apt/lists/* \
-  # Install node modules and rebuild indexes
-  && npm ci \
+  && rm -rf /var/lib/apt/lists/*
+
+# Run as the base image's ordinary user (uid 1000) from here on
+USER node
+
+# Install node modules and rebuild indexes
+RUN npm ci \
   && npm run build
 
 # Execute GitHub action
