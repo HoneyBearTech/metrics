@@ -1,0 +1,14 @@
+{
+  "description": "Coverage settings for npm run test-metrics. Every file under source/ is counted, also the ones no test runs. Left out is only code that cannot run under Node: the two Deno scripts of the splatoon community plugin, and the four scripts that only run in the browser on the web server's pages. The preview script embed/app.placeholder.js stays counted, as the tests run it. Tests, build scripts and installed packages are not under source/, so they are not counted.",
+  "all": true,
+  "src": ["source"],
+  "include": ["source/**"],
+  "exclude": [
+    "source/plugins/community/splatoon/**/*.ts",
+    "source/app/web/statics/app.js",
+    "source/app/web/statics/embed/app.js",
+    "source/app/web/statics/insights/script.js",
+    "source/app/web/statics/oauth/script.js"
+  ],
+  "reporter": ["text-summary"]
+}
