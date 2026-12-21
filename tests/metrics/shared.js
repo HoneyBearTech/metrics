@@ -82,7 +82,7 @@ function webInstance(port) {
 }
 
 //Options and settings handed to the preview script, as the web page does (see source/app/web/statics/embed/app.js)
-//Every option starts with its default from the plugins' metadata, then the values of the case are put on top
+//Every option starts with its default from the plugins' metadata, then the values of the case are put on top (keys the page doesn't have are left out)
 function placeholderInputs(metadata, vars) {
   const {core, ...plugins} = metadata.plugins
   const query = Object.fromEntries(Object.entries(vars).map(([key, value]) => [key.replace(/^plugin_/, "").replace(/_/g, "."), value]))
@@ -94,9 +94,9 @@ function placeholderInputs(metadata, vars) {
   }
   const fill = web => Object.fromEntries(Object.entries(web).map(([key, input]) => [key, key in query ? read(query[key], input) : input.defaulted]))
   //Plugins options
-  const options = {...query, ...Object.assign({}, ...Object.values(plugins).map(({web}) => fill(web)))}
-  //Picture-wide settings, without their prefix
-  const config = Object.fromEntries(Object.entries(fill(core.web)).filter(([key]) => /^config[.]/.test(key)).map(([key, value]) => [key.replace(/^config[.]/, ""), value]))
+  const options = Object.assign({}, ...Object.values(plugins).map(({web}) => fill(web)))
+  //Picture-wide settings, without their prefix (and without the two the page drops)
+  const config = Object.fromEntries(Object.entries(fill(core.web)).filter(([key]) => /^config[.]/.test(key)).map(([key, value]) => [key.replace(/^config[.]/, ""), value]).filter(([key]) => !["output", "twemojis"].includes(key)))
   //Plugins switched on by their plain names, and parts of the base content
   const enabled = Object.fromEntries(Object.entries(plugins).filter(([name]) => name !== "base").map(([name, {web}]) => [name, read(vars[`plugin_${name}`] ?? false, web[name])]))
   const parts = `${vars.base || ""}`.split(",").map(part => part.trim())
