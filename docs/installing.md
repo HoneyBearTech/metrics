@@ -30,4 +30,6 @@ docker run --rm --entrypoint="" -p 127.0.0.1:3000:3000 \
   --volume "$PWD/settings.json:/metrics/settings.json" metrics npm start
 ```
 
+The container runs as the ordinary user `node` (uid 1000), not as root: a settings file you mount must be readable by that user, and a folder you mount for output must be writable by it.
+
 Without `--entrypoint=""` the container runs the action's entry point instead, which expects the action's `INPUT_*` environment variables. The [Docker guide](../.github/readme/partials/documentation/setup/docker.md) covers that mode, but names the upstream image: replace it with the image you built.

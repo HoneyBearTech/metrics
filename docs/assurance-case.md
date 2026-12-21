@@ -23,7 +23,7 @@ Listed in [architecture.md](architecture.md#trust-boundaries). Each is mediated:
 
 ## 3. Secure design principles
 
-- **Least privilege.** The token needs no scopes by default, and each plugin's guide lists the extra scopes it needs. Workflows have `contents: read`; the code scanning job adds only `security-events: write` (`test.yml`).
+- **Least privilege.** The token needs no scopes by default, and each plugin's guide lists the extra scopes it needs. Workflows have `contents: read`; the code scanning job adds only `security-events: write` (`test.yml`). The Docker image runs as the ordinary `node` user (uid 1000), not as root; Chrome still runs without its own sandbox ([security](security.md)).
 - **Secure defaults.** Risky features (commands, user CSS and JavaScript, remote templates, optional modules) are off in the web server unless named in `extras` in `settings.json`.
 - **Economy of mechanism.** The same engine serves the action and the web server; settings come from one place.
 - **Minimal attack surface.** The web server only serves what `instance.mjs` registers; the modes (`embed`, `insights`) and the OAuth routes can be turned off.
