@@ -35,7 +35,10 @@ RUN apt-get update \
   # Install python for node-gyp
   && apt-get install -y --no-install-recommends python3 \
   # Clean apt/lists
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  # Output folder for the action (a mounted folder replaces it), owned by the user that runs metrics
+  && mkdir /renders \
+  && chown node:node /renders
 
 # Run as the base image's ordinary user (uid 1000) from here on
 USER node
