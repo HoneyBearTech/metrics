@@ -31,7 +31,18 @@
   async function staticPlaceholder(condition, name) {
     if (!condition)
       return ""
-    return await load(`/.placeholders/${name}`).catch(() => "(could not render placeholder)")
+    const url = `/.placeholders/${name}`
+    try {
+      const picture = `${await load(url)}`.trim()
+      //Refuse anything else than a picture, such as an error page (some pictures are wrapped in a div)
+      if ((!/^<(?:svg|[?]xml|div)\b/.test(picture)) || (!picture.includes("<svg")))
+        throw new Error(`${url} is not a picture`)
+      return picture
+    }
+    catch {
+      cached.delete(url)
+      return "(could not render placeholder)"
+    }
   }
   //Placeholder function
   globalThis.placeholder = async function(set) {
