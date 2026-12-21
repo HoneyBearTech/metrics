@@ -48,7 +48,7 @@ Listed in [architecture.md](architecture.md#trust-boundaries). Each is mediated:
 - Google Chrome and the Debian packages in the Docker image install at their newest versions, so two builds of the same commit can differ.
 - About 40 audit findings in the lock file have no fix pull request.
 - Chrome runs with `--no-sandbox` inside the container.
-- CI measures statement coverage on every run (about 71% when this was added) and fails if it drops below 68%; this is below the 80% Best Practices target, and follow-up work raises it. The tool (c8) counts each source line as a statement, so its statements and lines figures are the same and the figure is a line-based measure.
+- CI measures statement coverage on every run (about 73% after the switched-off plugin cases were turned on) and fails if it drops below 71%; this is still below the 80% Best Practices target, which follow-up work reaches. The tool (c8) counts each source line as a statement, so its statements and lines figures are the same and the figure is a line-based measure.
 - No fuzzing, and the web pages have had no accessibility or security testing beyond CodeQL.
 
 The [roadmap](roadmap.md) lists each of these.
