@@ -45,7 +45,7 @@ describe("Preview of the wakatime plugin", () => {
 
 describe("Ready-made pictures of the preview", () => {
   const template = {image: "<%- plugins.isocalendar.svg %>", style: "", fonts: "", partials: []}
-  const page = '<!DOCTYPE html><html><body><svg></svg>Sign in</body></html>'
+  const page = "<!DOCTYPE html><html><body><svg></svg>Sign in</body></html>"
 
   //Render the picture, with the server answering each request for it with the next answer
   async function render(duration, answers) {
