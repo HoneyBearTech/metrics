@@ -26,7 +26,7 @@
   async function staticPlaceholder(condition, name) {
     if (!condition)
       return ""
-    return await fetch(`/.placeholders/${name}`).then(response => response.text()).catch(() => "(could not render placeholder)")
+    return await load(`/.placeholders/${name}`).catch(() => "(could not render placeholder)")
   }
   //Placeholder function
   globalThis.placeholder = async function(set) {
