@@ -34,6 +34,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - Recent activity uses trimmed pull-request events, and recently used languages match usernames with capital letters (PR #8).
 - A picture which can't be read (for example a web page sent in its place) shows the blank placeholder instead of failing the whole render, SVG pictures included (PR #172).
 - The tests and the web page's preview no longer use an outside picture site, which began answering with a "Bot check" page: the mocked data's pictures come from a file in the repository (PR #172).
+- The web page's preview no longer fails at random on its example WakaTime, habits, tweets and stars data, and the tests now run it with each plugin switched on and its options filled in, which raises the coverage minimum to 77% (PR #187).
 
 ### Removed
 

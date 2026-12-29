@@ -1,5 +1,5 @@
 {
-  "description": "Coverage settings for npm run test-metrics. Every file under source/ is counted, also the ones no test runs. Left out is only code that cannot run under Node: the two Deno scripts of the splatoon community plugin, and the four scripts that only run in the browser on the web server's pages. The preview script embed/app.placeholder.js stays counted, as the tests run it. Tests, build scripts and installed packages are not under source/, so they are not counted. The run fails if statement coverage drops below the minimum in statements, set a little below the first CI measurement (70.78%) so that normal variation between runs does not fail CI. Only statements are checked: lines is 0 only to switch off the lines minimum c8 applies by default. Raise the minimum when coverage goes up, never lower it. Raw coverage records go to coverage/tmp (temp-directory), so c8 never reuses or clears a NODE_V8_COVERAGE folder set by whoever runs it.",
+  "description": "Coverage settings for npm run test-metrics. Every file under source/ is counted, also the ones no test runs. Left out is only code that cannot run under Node: the two Deno scripts of the splatoon community plugin, and the four scripts that only run in the browser on the web server's pages. The preview script embed/app.placeholder.js stays counted, as the tests run it. Tests, build scripts and installed packages are not under source/, so they are not counted. The run fails if statement coverage drops below the minimum in statements, set a little below the latest CI measurement (79.5%, after the preview tests were corrected) so that normal variation between runs does not fail CI. Only statements are checked: lines is 0 only to switch off the lines minimum c8 applies by default. Raise the minimum when coverage goes up, never lower it. Raw coverage records go to coverage/tmp (temp-directory), so c8 never reuses or clears a NODE_V8_COVERAGE folder set by whoever runs it.",
   "all": true,
   "src": ["source"],
   "include": ["source/**"],
@@ -13,6 +13,6 @@
   "reporter": ["text-summary"],
   "temp-directory": "./coverage/tmp",
   "check-coverage": true,
-  "statements": 68,
+  "statements": 77,
   "lines": 0
 }
