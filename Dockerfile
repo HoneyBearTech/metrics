@@ -8,8 +8,8 @@ ENV PUPPETEER_BROWSER_PATH=/usr/bin/google-chrome-stable
 # Build arguments (only used while building, not kept in the image)
 ARG DEBIAN_FRONTEND=noninteractive
 # Deno release and the checksum of its zip file (Renovate updates both together, see renovate.json)
-ARG DENO_VERSION=v2.9.9
-ARG DENO_CHECKSUM=96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909
+ARG DENO_VERSION=v2.9.10
+ARG DENO_CHECKSUM=8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63
 
 # Copy repository (owned by the user that runs metrics, so no second copy is stored in a later layer)
 COPY --chown=node:node . /metrics
