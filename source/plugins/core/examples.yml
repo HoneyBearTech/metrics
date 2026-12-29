@@ -50,6 +50,55 @@
     modes:
       - web
 
+- name: Anniversary decoration
+  uses: lowlighter/metrics@latest
+  with:
+    filename: metrics.cakeday.svg
+    token: ${{ secrets.METRICS_TOKEN }}
+    base: header
+    debug_flags: --cakeday
+  prod:
+    skip: true
+
+- name: Halloween colors
+  uses: lowlighter/metrics@latest
+  with:
+    filename: metrics.halloween.svg
+    token: ${{ secrets.METRICS_TOKEN }}
+    base: header
+    debug_flags: --halloween
+    plugin_isocalendar: yes
+    plugin_calendar: yes
+  prod:
+    skip: true
+
+- name: Winter colors
+  uses: lowlighter/metrics@latest
+  with:
+    filename: metrics.winter.svg
+    token: ${{ secrets.METRICS_TOKEN }}
+    base: header
+    debug_flags: --winter
+    plugin_isocalendar: yes
+    plugin_calendar: yes
+  prod:
+    skip: true
+
+- name: Local preset
+  uses: lowlighter/metrics@latest
+  with:
+    filename: metrics.presets.local.svg
+    token: ${{ secrets.METRICS_TOKEN }}
+    base: header, repositories
+    config_presets: .github/metrics-preset.yml
+  prod:
+    skip: true
+  test:
+    with:
+      config_presets: tests/mocks/presets/sample.yml
+    modes:
+      - action
+
 - name: Plugin error example
   uses: lowlighter/metrics@latest
   with:

@@ -13,6 +13,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 - `steam` and `notable` plugin options (PR #6).
 - A **Dependency review** check: a pull request that adds a package version with a known vulnerability of moderate severity or higher fails (PR #171).
 - Test coverage: `npm run test-metrics` measures statement coverage with c8 across every program the tests start and prints a summary in the **Build and test** log, failing below 68% statement coverage, and the web server stops cleanly on `SIGTERM` or `SIGINT` (PR #183).
+- Test cases for the `tweets`, `splatoon` and `crypto` plugins on mocked data, and cases for the core `debug_flags` decorations and local presets, which the test suite does not run yet (PR #188).
 
 ### Changed
 
@@ -27,6 +28,7 @@ This fork has made no releases yet, so everything is under "Unreleased". It buil
 
 ### Fixed
 
+- The `crypto` plugin reads its `plugin_crypto_vs_currency` input, which it received under another name, so it could not show a price (PR #188).
 - The Action's `.env` file (which holds the inputs, including the token) is no longer copied into the locally built Docker image (PR #184).
 - The Docker image builds on Node 24 again; ruby and `licensed` are dropped (PR #3).
 - Plugins repaired after GitHub API changes: activity, habits, recently used languages, code, achievements and projects (PR #5).

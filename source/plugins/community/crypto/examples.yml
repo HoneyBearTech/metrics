@@ -12,4 +12,6 @@
   prod:
     skip: true
   test:
-    skip: true
+    modes:
+      - action
+      - web

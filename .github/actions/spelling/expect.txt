@@ -28,11 +28,13 @@ blankslate
 blog
 brackethighlighter
 browserslist
+btc
 btn
 cacache
 cacheable
 cakeday
 captcha
+cdn
 changelog
 CHANGELOG
 charsets
@@ -265,6 +267,7 @@ newplugin
 newyear
 nfriedly
 nightscout
+nintendo
 Nixinova
 NOASSERTION
 nocase
@@ -458,6 +461,7 @@ wget
 whitelisted
 whoami
 wiki
+wikimg
 wikipedia
 wildcards
 wontfix
