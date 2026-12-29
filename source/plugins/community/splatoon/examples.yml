@@ -7,7 +7,10 @@
     plugin_splatoon: yes
     plugin_splatoon_token: ${{ secrets.SPLATOON_TOKEN }}
   test:
-    skip: true
+    with:
+      plugin_splatoon_source: mocks
+    modes:
+      - action
   prod:
     skip: true
 
@@ -24,6 +27,9 @@
     extras_css: |
       h2 { display: none !important; }
   test:
-    skip: true
+    with:
+      plugin_splatoon_source: mocks
+    modes:
+      - action
   prod:
     skip: true
