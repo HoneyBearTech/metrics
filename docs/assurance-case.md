@@ -49,6 +49,7 @@ Listed in [architecture.md](architecture.md#trust-boundaries). Each is mediated:
 - About 40 audit findings in the lock file have no fix pull request.
 - Chrome runs with `--no-sandbox` inside the container.
 - CI measures statement coverage on every run (about 73% after the switched-off plugin cases were turned on) and fails if it drops below 71%; this is still below the 80% Best Practices target, which follow-up work reaches. The tool (c8) counts each source line as a statement, so its statements and lines figures are the same and the figure is a line-based measure.
+- CI measures statement coverage on every run (about 79.5% after the preview tests were corrected) and fails if it drops below 77%; this is still below the 80% Best Practices target, which follow-up work reaches. The tool (c8) counts each source line as a statement, so its statements and lines figures are the same and the figure is a line-based measure.
 - No fuzzing, and the web pages have had no accessibility or security testing beyond CodeQL.
 
 The [roadmap](roadmap.md) lists each of these.

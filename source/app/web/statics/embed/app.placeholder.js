@@ -18,6 +18,11 @@
     values.push(probability)
     return values.sort((a, b) => b - a)
   }
+  //Turn a limit into a whole number (an edited number control of the web page gives a string, which may be empty or have decimals)
+  function count(limit, fallback = 0) {
+    const value = Math.floor(Number(limit))
+    return (Number.isFinite(value)) && (value > 0) ? value : fallback
+  }
   //Escape partial
   function escape(partial) {
     return encodeURIComponent(partial).replace(/%2F/gi, "/")
@@ -26,7 +31,18 @@
   async function staticPlaceholder(condition, name) {
     if (!condition)
       return ""
-    return await fetch(`/.placeholders/${name}`).then(response => response.text()).catch(() => "(could not render placeholder)")
+    const url = `/.placeholders/${name}`
+    try {
+      const picture = `${await load(url)}`.trim()
+      //Refuse anything else than a picture, such as an error page (some pictures are wrapped in a div)
+      if ((!/^<(?:svg|[?]xml|div)\b/.test(picture)) || (!picture.includes("<svg")))
+        throw new Error(`${url} is not a picture`)
+      return picture
+    }
+    catch {
+      cached.delete(url)
+      return "(could not render placeholder)"
+    }
   }
   //Placeholder function
   globalThis.placeholder = async function(set) {
@@ -154,7 +170,7 @@
                   text: 'Checkout metrics from  <span class="mention">@lowlighter</span>  !  <span class="hashtag">#GitHub</span> ',
                   mentions: ["lowlighter"],
                 },
-                ...new Array(Number(options["tweets.limit"]) - 1).fill(null).map(_ => ({
+                ...new Array(Math.max(0, count(options["tweets.limit"]) - 1)).fill(null).map(_ => ({
                   id: faker.number.int(100000000000000).toString(),
                   created_at: faker.date.recent(),
                   text: faker.lorem.paragraph(),
@@ -172,7 +188,7 @@
               deleted: faker.number.int(1000000),
               changed: faker.number.int(1000000),
               sections: options["lines.sections"].split(",").map(x => x.trim()),
-              repos: new Array(options["lines.repositories.limit"] || 4).fill(null).map(_ => ({
+              repos: new Array(count(options["lines.repositories.limit"], 4)).fill(null).map(_ => ({
                 handle: `${faker.lorem.word()}/${faker.lorem.word()}`,
                 added: faker.number.int(10000),
                 deleted: faker.number.int(10000),
@@ -227,7 +243,7 @@
                   return {
                     open: faker.number.int(this.open),
                     closed: faker.number.int(this.closed),
-                    merged: faker.number.int(this.skipped),
+                    merged: faker.number.int(this.merged),
                     drafts: faker.number.int(this.drafts),
                   }
                 },
@@ -358,7 +374,7 @@
                   score: faker.number.int(100) / 100,
                 },
               },
-              comments: options["reactions.limit"],
+              comments: count(options["reactions.limit"]),
               details: options["reactions.details"].split(",").map(x => x.trim()),
               days: options["reactions.days"],
             },
@@ -387,7 +403,7 @@
                 .filter(({rank}) => options["achievements.secrets"] ? true : rank !== "$")
                 .filter(({rank}) => ({S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[rank] >= {S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[options["achievements.threshold"]]))
                 .sort((a, b) => ({S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[b.rank] + b.progress * 0.99) - ({S: 5, A: 4, B: 3, C: 2, $: 1, X: 0}[a.rank] + a.progress * 0.99))
-                .slice(0, options["achievements.limit"] || Infinity),
+                .slice(0, count(options["achievements.limit"], Infinity)),
             },
           })
           : null),
@@ -504,8 +520,8 @@
                 files: faker.number.int(1000),
                 days: Number(options["languages.recent.days"]),
               },
-              favorites: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
-              recent: distribution(options["languages.limit"] || 8).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
+              favorites: distribution(count(options["languages.limit"], 8)).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
+              recent: distribution(count(options["languages.limit"], 8)).map((value, index, array) => ({name: (index + 1 === array.length) && (options["languages.other"]) ? "Other" : faker.lorem.word(), color: faker.internet.color(), value, size: faker.number.int(1000000), x: array.slice(0, index).reduce((a, b) => a + b, 0)})),
               get verified() {
                 return options["languages.indepth"] ? {signature: faker.number.int(this.commits)} : null
               },
@@ -522,7 +538,7 @@
               source: faker.lorem.words(),
               description: faker.lorem.paragraph(),
               link: options["rss.source"],
-              feed: new Array(Number(options["rss.limit"])).fill(null).map(_ => ({
+              feed: new Array(count(options["rss.limit"])).fill(null).map(_ => ({
                 title: faker.lorem.sentence(),
                 date: faker.date.recent(),
               })),
@@ -564,13 +580,13 @@
                   return Object.keys(this.hours).filter(key => /^\d+$/.test(key)).map(key => [key, this.hours[key]]).sort((a, b) => b[1] - a[1]).shift()?.[0]
                 },
                 hours: {
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
-                  [faker.number.int(24)]: faker.number.int(10),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
+                  [faker.number.int(23)]: faker.number.int({min: 1, max: 10}),
                   get max() {
                     return Object.keys(this).filter(key => /^\d+$/.test(key)).map(key => [key, this[key]]).sort((a, b) => b[1] - a[1]).shift()?.[1]
                   },
@@ -616,7 +632,7 @@
                 size: options["people.size"],
                 ...(Object.fromEntries(types.map(type => [
                   type,
-                  new Array(Number(options["people.limit"])).fill(null).map(_ => ({
+                  new Array(count(options["people.limit"])).fill(null).map(_ => ({
                     login: faker.internet.userName(),
                     avatar: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOcOnfpfwAGfgLYttYINwAAAABJRU5ErkJggg==",
                   })),
@@ -636,7 +652,7 @@
               provider: "(music provider)",
               mode: "Suggested tracks",
               played_at: options["music.played.at"],
-              tracks: new Array(Number(options["music.limit"])).fill(null).map(_ => ({
+              tracks: new Array(count(options["music.limit"])).fill(null).map(_ => ({
                 name: faker.lorem.words(5),
                 artist: faker.lorem.words(),
                 artwork: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOcOnfpfwAGfgLYttYINwAAAABJRU5ErkJggg==",
@@ -730,9 +746,9 @@
         ...(set.plugins.enabled.projects
           ? ({
             projects: {
-              totalCount: options["projects.limit"] + faker.number.int(10),
+              totalCount: count(options["projects.limit"]) + faker.number.int(10),
               descriptions: options["projects.descriptions"],
-              list: new Array(Number(options["projects.limit"])).fill(null).map(_ => ({
+              list: new Array(count(options["projects.limit"])).fill(null).map(_ => ({
                 name: faker.lorem.sentence(),
                 description: faker.lorem.paragraph(),
                 updated: `${2 + faker.number.int(8)} days ago`,
@@ -774,7 +790,7 @@
               started: faker.number.int(1000),
               comments: faker.number.int(1000),
               answers: faker.number.int(1000),
-              display: {categories: options["discussions.categories"] ? {limit: options["discussions.categories.limit"] || Infinity} : null},
+              display: {categories: options["discussions.categories"] ? {limit: count(options["discussions.categories.limit"], Infinity)} : null},
             },
           })
           : null),
@@ -785,7 +801,7 @@
               source: options["posts.source"],
               descriptions: options["posts.descriptions"],
               covers: options["posts.covers"],
-              list: new Array(Number(options["posts.limit"])).fill(null).map(_ => ({
+              list: new Array(count(options["posts.limit"])).fill(null).map(_ => ({
                 title: faker.lorem.sentence(),
                 description: faker.lorem.paragraph(),
                 date: faker.date.recent(),
@@ -800,7 +816,7 @@
             topics: {
               mode: options["topics.mode"],
               type: {starred: "labels", labels: "labels", mastered: "icons", icons: "icons"}[options["topics.mode"]] || "labels",
-              list: new Array(Number(options["topics.limit"]) || 20).fill(null).map(_ => ({
+              list: new Array(count(options["topics.limit"], 20)).fill(null).map(_ => ({
                 name: faker.lorem.words(2),
                 description: faker.lorem.sentence(),
                 icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mOcOnfpfwAGfgLYttYINwAAAABJRU5ErkJggg==",
@@ -833,7 +849,7 @@
                   },
                   starred: "1 day ago",
                 },
-                ...new Array(Number(options["stars.limit"]) - 1).fill(null).map((_, i) => ({
+                ...new Array(Math.max(0, count(options["stars.limit"]) - 1)).fill(null).map((_, i) => ({
                   starredAt: faker.date.recent(),
                   node: {
                     description: faker.lorem.sentence(),
@@ -861,12 +877,12 @@
         ...(set.plugins.enabled.starlists
           ? ({
             starlists: {
-              lists: new Array(Number(options["starlists.limit"])).fill(null).map(_ => ({
+              lists: new Array(count(options["starlists.limit"])).fill(null).map(_ => ({
                 link: faker.internet.url(),
                 name: `${faker.helpers.arrayElement(["😎", "🥳", "🧐", "😂", "😁"])} ${faker.lorem.word()}`,
                 description: faker.lorem.sentence(),
                 count: faker.number.int(100),
-                repositories: new Array(Number(options["starlists.limit.repositories"])).fill(null).map((_, i) => ({
+                repositories: new Array(count(options["starlists.limit.repositories"])).fill(null).map((_, i) => ({
                   description: !i
                     ? "📊 An image generator with 20+ metrics about your GitHub account such as activity, community, repositories, coding habits, website performances, music played, starred topics, etc. that you can put on your profile or elsewhere !"
                     : faker.lorem.sentence(),
@@ -952,8 +968,9 @@
                   total_seconds: faker.number.int(1000000),
                 }))
                 let percents = 100
-                for (const result of results) {
-                  result.percent = 1 + faker.number.int(percents - 1)
+                for (const [index, result] of results.entries()) {
+                  //The last entry gets what is left, so the total is always 100%
+                  result.percent = index === results.length - 1 ? percents : percents > 0 ? 1 + faker.number.int(percents - 1) : 0
                   percents -= result.percent
                   result.percent /= 100
                 }
@@ -1012,16 +1029,16 @@
                   ...(medias.includes("anime")
                     ? {
                       anime: {
-                        ...(sections.includes("watching") ? {watching: new Array(Number(options["anilist.limit"]) || 4).fill(null).map(_ => media("ANIME"))} : {}),
-                        ...(sections.includes("favorites") ? {favorites: new Array(Number(options["anilist.limit"]) || 4).fill(null).map(_ => media("ANIME"))} : {}),
+                        ...(sections.includes("watching") ? {watching: new Array(count(options["anilist.limit"], 4)).fill(null).map(_ => media("ANIME"))} : {}),
+                        ...(sections.includes("favorites") ? {favorites: new Array(count(options["anilist.limit"], 4)).fill(null).map(_ => media("ANIME"))} : {}),
                       },
                     }
                     : {}),
                   ...(medias.includes("manga")
                     ? {
                       manga: {
-                        ...(sections.includes("reading") ? {reading: new Array(Number(options["anilist.limit"]) || 4).fill(null).map(_ => media("MANGA"))} : {}),
-                        ...(sections.includes("favorites") ? {favorites: new Array(Number(options["anilist.limit"]) || 4).fill(null).map(_ => media("MANGA"))} : {}),
+                        ...(sections.includes("reading") ? {reading: new Array(count(options["anilist.limit"], 4)).fill(null).map(_ => media("MANGA"))} : {}),
+                        ...(sections.includes("favorites") ? {favorites: new Array(count(options["anilist.limit"], 4)).fill(null).map(_ => media("MANGA"))} : {}),
                       },
                     }
                     : {}),
@@ -1143,7 +1160,7 @@
                 language: faker.hacker.noun(),
                 solved: faker.number.int(200),
               })),
-              skills: new Array(Number(options["leetcode.limit.skills"]) || 10).fill(null).map(_ => ({
+              skills: new Array(count(options["leetcode.limit.skills"], 10)).fill(null).map(_ => ({
                 name: faker.hacker.noun(),
                 category: faker.helpers.arrayElement(["advanced", "intermediate", "fundamental"]),
                 solved: faker.number.int(30),
@@ -1154,7 +1171,7 @@
                 Medium: {count: 1283, solved: faker.number.int(1283)},
                 Hard: {count: 527, solved: faker.number.int(527)},
               },
-              recent: new Array(Number(options["leetcode.limit.recent"]) || 2).fill(null).map(_ => ({
+              recent: new Array(count(options["leetcode.limit.recent"], 2)).fill(null).map(_ => ({
                 title: faker.lorem.sentence(),
                 date: faker.date.recent(),
               })),
@@ -1195,7 +1212,7 @@
           ? ({
             activity: {
               timestamps: options["activity.timestamps"],
-              events: new Array(Number(options["activity.limit"])).fill(null).map(_ =>
+              events: new Array(count(options["activity.limit"])).fill(null).map(_ =>
                 [
                   {
                     type: "push",
@@ -1336,7 +1353,7 @@
         ...(set.plugins.enabled.calendar
           ? ({
             calendar: {
-              years: new Array(options["calendar.years"] || 2).fill(0).map((_, index) => ({
+              years: new Array(count(options["calendar.limit"], 2)).fill(0).map((_, index) => ({
                 year: new Date().getFullYear() - index,
                 weeks: new Array(53).fill(0).map(() => ({
                   contributionDays: new Array(7).fill(0).map(() => ({
@@ -1394,7 +1411,7 @@
                 comments: faker.number.int(1000),
                 views: faker.number.int(1000),
               },
-              "answers-top": new Array(options["stackoverflow.limit"]).fill(null).map(_ => ({
+              "answers-top": new Array(count(options["stackoverflow.limit"])).fill(null).map(_ => ({
                 type: "answer",
                 body: faker.lorem.paragraphs(),
                 score: faker.number.int(1000),
@@ -1415,7 +1432,7 @@
               get ["answers-recent"]() {
                 return this["answers-top"]
               },
-              "questions-top": new Array(options["stackoverflow.limit"]).fill(null).map(_ => ({
+              "questions-top": new Array(count(options["stackoverflow.limit"])).fill(null).map(_ => ({
                 type: "question",
                 title: faker.lorem.sentence(),
                 body: faker.lorem.paragraphs(),
