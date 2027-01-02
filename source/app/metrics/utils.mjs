@@ -493,8 +493,9 @@ function spacing(tokens, inherited = "") {
   for (const [index, token] of tokens.entries()) {
     const next = tokens[index + 1]
     const after = next?.type === "space" ? next.raw : (index === tokens.length - 1 ? inherited : "")
+    //The source is used because the text may already include the first of these line breaks
     if ((token.type === "html") && (token.block))
-      token.text += after
+      token.text = token.raw + after
     //Only quotes pass the line break on to what they contain
     if (token.type === "blockquote")
       spacing(token.tokens, next?.type === "space" ? "\n" : after)
